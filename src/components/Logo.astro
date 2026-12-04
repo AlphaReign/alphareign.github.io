@@ -1,0 +1,9 @@
+---
+interface Props {
+  class?: string
+}
+const { class: className = 'size-7' } = Astro.props
+---
+
+<img src="/assets/img/logo-black.svg" alt="" class:list={[className, 'dark:hidden']} />
+<img src="/assets/img/logo-white.svg" alt="" class:list={[className, 'hidden dark:block']} />

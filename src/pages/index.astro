@@ -1,0 +1,421 @@
+---
+import Base from '../layouts/Base.astro'
+import Shot from '../components/Shot.astro'
+import Icon from '../components/Icon.astro'
+import { COLOR_SCHEMES } from '../colors'
+import { GITHUB } from '../nav'
+
+const IMAGE = 'ghcr.io/alphareign/alphareign'
+
+const replaced = [
+  { name: 'Sonarr', does: 'Series' },
+  { name: 'Radarr', does: 'Movies' },
+  { name: 'Lidarr', does: 'Music' },
+  { name: 'Prowlarr', does: 'Indexers' },
+  { name: 'Bazarr', does: 'Subtitles' },
+  { name: 'Seerr', does: 'Requests' },
+  { name: 'Shoko', does: 'Anime' },
+  { name: 'SABnzbd', does: 'Usenet' },
+]
+
+const features = [
+  {
+    icon: 'search',
+    title: 'Find and request',
+    text: 'Search or browse movies, series and anime from TMDB and music from MusicBrainz. Request a title, or add it first to change its settings.',
+    href: '/docs/requesting/',
+  },
+  {
+    icon: 'download',
+    title: 'Downloads inside the app',
+    text: 'A Usenet downloader with repair and unpacking, and a torrent client that seeds. No other download program to install, pair and keep in step.',
+    href: '/docs/usenet/',
+  },
+  {
+    icon: 'sliders',
+    title: 'The release you want',
+    text: 'Four quality levels to start with. Preferred groups, words and languages in order, things a release must have, and one group for a whole season.',
+    href: '/docs/quality/',
+  },
+  {
+    icon: 'radar',
+    title: 'Indexers built in',
+    text: 'Newznab and Torznab indexers, nyaa.si, and the torrent sites that Jackett definitions describe. Usenet goes first, torrents are the fall-back.',
+    href: '/docs/indexers/',
+  },
+  {
+    icon: 'tv',
+    title: 'Plex and Jellyfin',
+    text: 'AlphaReign tells your media servers to rescan when a file arrives or goes, reads what was watched, and lets people sign in with the account they have.',
+    href: '/docs/media-servers/',
+  },
+  {
+    icon: 'sparkles',
+    title: 'Anime done properly',
+    text: 'Numbers counted from the first episode, batches, other names, seasons as releases count them, and AniDB to identify files by their content.',
+    href: '/docs/anime/',
+  },
+  {
+    icon: 'captions',
+    title: 'After the download',
+    text: 'Naming and folders, subtitles from OpenSubtitles, tags for music, and conversion with ffmpeg where a library asks for it.',
+    href: '/docs/files/',
+  },
+  {
+    icon: 'users',
+    title: 'A household, not one user',
+    text: 'Accounts for the people you live with. Each has their own requests, watched marks and messages. Requests can wait for an admin.',
+    href: '/docs/users/',
+  },
+  {
+    icon: 'activity',
+    title: 'Look after it',
+    text: 'Live activity, a list of what is missing, a calendar, health checks, weekly backups of the database, and notifications to your phone.',
+    href: '/docs/activity/',
+  },
+]
+
+const steps = [
+  { title: 'Someone requests a series', text: 'From Discover, in two clicks. The whole series joins the catalogue: every season, every episode, with posters and dates.' },
+  { title: 'The next episodes arrive', text: 'AlphaReign downloads the next three episodes that person has not seen. Not the whole series: only what is about to be watched.' },
+  { title: 'They watch in Plex or Jellyfin', text: 'The media server reports what was played. AlphaReign fetches the episode after, so three are always ready.' },
+  { title: 'The file goes, the title stays', text: 'A day after it was watched, the file is removed. The catalogue, the history and the watched mark stay. Request it again and it comes back.' },
+]
+
+const shots = [
+  { id: 'home', label: 'Home', alt: 'The Home page: posters of titles that are ready to watch and titles that are arriving', text: 'What is ready to watch and what is on its way, for the person who is signed in.' },
+  { id: 'library', label: 'Library', alt: 'The Library page: posters grouped by library, with a filter for what is on disk', text: 'Every title in the catalogue, on disk or not. Several libraries of one type, such as Movies and Kids Movies.' },
+  { id: 'title-series', label: 'A series', alt: 'The page of a series: its state, request buttons, and the list of episodes', text: 'One page for a title: its state, who asked for it, episodes, files, and the releases to choose from.' },
+  { id: 'activity', label: 'Activity', alt: 'The Activity page: downloads in progress with speed, time left and each step', text: 'Each download with its step, speed and time left. Missing items, history and the blocklist are a tab away.' },
+  { id: 'settings-libraries', label: 'Settings', alt: 'The Libraries tab of Settings: each library with its retention and quality', text: 'Plain settings with an explanation under each. Less common ones stay behind “Show advanced”.' },
+]
+
+const selfHost = [
+  { title: 'One program', text: 'A single file with the web page inside it. Put it in a folder and start it. Or run the Docker image.' },
+  { title: 'Two folders', text: 'data/ holds the database, backups and logs. media/ holds the libraries and the downloads. Nothing else is kept.' },
+  { title: 'No other services', text: 'SQLite inside. No database server, no message queue, no cache to run beside it.' },
+  { title: 'Set up as code', text: 'Every setting is also an AR_ environment variable, with _FILE for secrets. A YAML file can list libraries, indexers and servers.' },
+  { title: 'Safe to update', text: 'Before a new version changes the database it keeps a copy of the old one. A weekly backup runs by itself.' },
+  { title: 'Free and open', text: 'GPL-3.0-or-later. Written in Rust, with a React front end. Read it, change it, send a fix.' },
+]
+---
+
+<Base title="AlphaReign" description="One self-hosted app for movies, series, anime and music. It replaces Sonarr, Radarr, Lidarr, Prowlarr, Bazarr, Seerr, Shoko and SABnzbd, and can hold only the files someone is about to watch.">
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 -top-40 -z-10 mx-auto h-[36rem] max-w-5xl rounded-full opacity-15 blur-3xl ar-gradient"></div>
+    <div class="mx-auto max-w-6xl px-4 pt-16 text-center sm:px-6 sm:pt-24">
+      <a href="/docs/#where-it-stands" class="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs text-muted-foreground transition hover:text-foreground">
+        <span class="size-1.5 rounded-full ar-gradient"></span>
+        Version 0.1 · open source · GPL-3.0
+      </a>
+      <h1 class="mx-auto mt-6 max-w-4xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl">
+        Your whole media stack, <span class="ar-gradient-text">in one app.</span>
+      </h1>
+      <p class="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+        AlphaReign finds, downloads and looks after movies, series, anime and music. It replaces eight apps, and it can keep a full catalogue while holding only the files someone is about to watch.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a href="/docs/quick-start/" class="btn btn-primary h-11 px-6 text-base">Get started <Icon name="arrow" class="size-4" /></a>
+        <a href={GITHUB} class="btn btn-outline h-11 px-6 text-base">View on GitHub</a>
+      </div>
+      <div class="mx-auto mt-8 max-w-2xl text-left">
+        <pre data-copy class="overflow-x-auto rounded-xl border bg-card/60 px-4 py-3 font-mono text-[0.8rem] leading-relaxed text-muted-foreground"><span class="text-foreground">docker run</span> -d --name alphareign -p 8282:8282 \
+  -v ~/alphareign/data:/data -v ~/alphareign/media:/media \
+  {IMAGE}</pre>
+        <p class="mt-2 text-center text-xs text-muted-foreground">Then open <span class="font-mono">http://localhost:8282</span>. <a href="/docs/installation/" class="underline underline-offset-4 hover:text-foreground">Other ways to install</a></p>
+      </div>
+    </div>
+    <div class="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
+      <Shot name="home" alt="AlphaReign's Home page, with titles that are ready to watch and titles that are arriving" eager />
+    </div>
+  </section>
+
+  <!-- One app instead of eight -->
+  <section class="mx-auto mt-24 max-w-6xl px-4 sm:px-6">
+    <p class="text-center text-sm font-medium text-muted-foreground">One app does the work of</p>
+    <ul class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+      {
+        replaced.map((app) => (
+          <li class="card px-3 py-3 text-center">
+            <span class="block font-medium">{app.name}</span>
+            <span class="block text-xs text-muted-foreground">{app.does}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-4 text-center text-sm text-muted-foreground">
+      and a torrent client. One sign-in, one settings page, one place to look when something is wrong.
+    </p>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">From “I want to watch that” to the file being there</h2>
+      <p class="mt-4 text-lg text-muted-foreground">Every step is in the same app, so every step knows what the others did.</p>
+    </div>
+    <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        features.map((feature) => (
+          <li>
+            <a href={feature.href} class="card group flex h-full flex-col p-6 transition hover:bg-accent/50">
+              <span class="grid size-10 place-items-center rounded-lg border bg-background">
+                <Icon name={feature.icon} class="size-5" />
+              </span>
+              <h3 class="mt-4 font-semibold">{feature.title}</h3>
+              <p class="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{feature.text}</p>
+              <span class="mt-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition group-hover:text-foreground">
+                Read more <Icon name="arrow" class="size-3.5" />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Just-in-time -->
+  <section id="how" class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
+    <div class="card overflow-hidden">
+      <div class="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1fr_1.15fr]">
+        <div>
+          <p class="text-sm font-medium text-muted-foreground">Just-in-time</p>
+          <h2 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Keep the catalogue. <span class="ar-gradient-text">Hold only what is next.</span></h2>
+          <p class="mt-4 text-lg text-muted-foreground">
+            A disk full of things that were watched once is a disk you pay for twice. With just-in-time on, a library holds the next few episodes for each person and lets the rest go.
+          </p>
+          <ul class="mt-6 grid gap-3 text-sm text-muted-foreground">
+            <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-foreground" /> Off by default. Without it, AlphaReign keeps every file, like a classic setup.</li>
+            <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-foreground" /> A choice for each library, and for one title: keep a loved series in full.</li>
+            <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-foreground" /> A file someone still waits to watch is never removed to make room.</li>
+            <li class="flex gap-2.5"><Icon name="check" class="mt-0.5 size-4 shrink-0 text-foreground" /> Or work a season at a time: keep it until all of it is watched.</li>
+          </ul>
+          <a href="/docs/just-in-time/" class="btn btn-outline mt-8">How just-in-time works <Icon name="arrow" class="size-4" /></a>
+        </div>
+        <ol class="grid content-start gap-3">
+          {
+            steps.map((step, index) => (
+              <li class="flex gap-4 rounded-xl border bg-background/60 p-4">
+                <span class="grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold text-primary-foreground ar-gradient">{index + 1}</span>
+                <div>
+                  <h3 class="font-medium">{step.title}</h3>
+                  <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section id="tour" class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
+    <div class="mx-auto max-w-2xl text-center">
+      <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Look around</h2>
+      <p class="mt-4 text-lg text-muted-foreground">One interface, by role: people see Home, Discover, Library and Calendar. An admin also sees Activity and Settings.</p>
+    </div>
+    <div data-tabs class="mt-8">
+      <div role="tablist" aria-label="Screenshots" class="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-xl bg-muted/60 p-1">
+        {
+          shots.map((shot, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${shot.id}`}
+              aria-controls={`panel-${shot.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+              class="rounded-lg px-3.5 py-1.5 text-sm font-medium text-muted-foreground transition hover:text-foreground aria-selected:bg-primary aria-selected:text-primary-foreground"
+            >
+              {shot.label}
+            </button>
+          ))
+        }
+      </div>
+      {
+        shots.map((shot, index) => (
+          <div role="tabpanel" id={`panel-${shot.id}`} aria-labelledby={`tab-${shot.id}`} hidden={index !== 0} class="mt-6">
+            <p class="mx-auto mb-5 max-w-xl text-center text-sm text-muted-foreground">{shot.text}</p>
+            <Shot name={shot.id} alt={shot.alt} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Quick start -->
+  <section id="start" class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+      <div>
+        <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Running in five minutes</h2>
+        <ol class="mt-6 grid gap-5">
+          <li class="flex gap-4">
+            <span class="grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium">1</span>
+            <div><h3 class="font-medium">Start it</h3><p class="mt-1 text-sm text-muted-foreground">With Docker, or put the program in a folder and run it. Everything it keeps stays in that folder.</p></div>
+          </li>
+          <li class="flex gap-4">
+            <span class="grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium">2</span>
+            <div><h3 class="font-medium">Follow the first-run guide</h3><p class="mt-1 text-sm text-muted-foreground">Make the admin account, choose a media folder, add an indexer, a Usenet server and your Plex or Jellyfin. Each step can wait.</p></div>
+          </li>
+          <li class="flex gap-4">
+            <span class="grid size-7 shrink-0 place-items-center rounded-full border text-sm font-medium">3</span>
+            <div><h3 class="font-medium">Request something</h3><p class="mt-1 text-sm text-muted-foreground">Search in Discover and press Request. Activity shows the search, the download and the import as they happen.</p></div>
+          </li>
+        </ol>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/docs/quick-start/" class="btn btn-primary">Quick start <Icon name="arrow" class="size-4" /></a>
+          <a href="/docs/import/" class="btn btn-outline">Coming from Sonarr or Radarr?</a>
+        </div>
+      </div>
+      <div data-tabs class="card min-w-0 p-4 sm:p-5">
+        <div role="tablist" aria-label="Ways to install" class="flex w-fit gap-1 rounded-xl bg-muted/60 p-1">
+          <button type="button" role="tab" id="tab-docker" aria-controls="panel-docker" aria-selected="true" class="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground aria-selected:bg-primary aria-selected:text-primary-foreground">Docker</button>
+          <button type="button" role="tab" id="tab-compose" aria-controls="panel-compose" aria-selected="false" tabindex="-1" class="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground aria-selected:bg-primary aria-selected:text-primary-foreground">Compose</button>
+          <button type="button" role="tab" id="tab-binary" aria-controls="panel-binary" aria-selected="false" tabindex="-1" class="rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground aria-selected:bg-primary aria-selected:text-primary-foreground">Program</button>
+        </div>
+        <div role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" class="mt-4">
+          <pre data-copy class="overflow-x-auto rounded-lg border bg-background/70 p-4 font-mono text-[0.78rem] leading-relaxed">mkdir -p ~/alphareign/data ~/alphareign/media
+
+docker run -d --name alphareign \
+  --user "$(id -u):$(id -g)" \
+  -p 8282:8282 -p 6881:6881 -p 6881:6881/udp \
+  -v ~/alphareign/data:/data \
+  -v ~/alphareign/media:/media \
+  {IMAGE}</pre>
+          <p class="mt-3 text-sm text-muted-foreground">Port 6881 is only for torrents. Mount at <span class="font-mono">/media</span> the folder your Plex or Jellyfin reads.</p>
+        </div>
+        <div role="tabpanel" id="panel-compose" aria-labelledby="tab-compose" hidden class="mt-4">
+          <pre data-copy class="overflow-x-auto rounded-lg border bg-background/70 p-4 font-mono text-[0.78rem] leading-relaxed">services:
+  alphareign:
+    image: {IMAGE}
+    restart: unless-stopped
+    user: "1000:1000"
+    ports:
+      - "8282:8282"
+      - "6881:6881"
+      - "6881:6881/udp"
+    volumes:
+      - ./data:/data
+      - ./media:/media</pre>
+          <p class="mt-3 text-sm text-muted-foreground">Make <span class="font-mono">data</span> and <span class="font-mono">media</span> first, owned by the user named in the file. Then <span class="font-mono">docker compose up -d</span>.</p>
+        </div>
+        <div role="tabpanel" id="panel-binary" aria-labelledby="tab-binary" hidden class="mt-4">
+          <pre data-copy class="overflow-x-auto rounded-lg border bg-background/70 p-4 font-mono text-[0.78rem] leading-relaxed">mkdir ~/alphareign && cd ~/alphareign
+tar xzf ~/Downloads/alphareign-v0.1.0-linux-x86_64.tar.gz
+./alphareign</pre>
+          <p class="mt-3 text-sm text-muted-foreground">
+            Files for Linux, macOS and Windows, x86-64 and ARM, are on the <a href={`${GITHUB}/releases`} class="underline underline-offset-4 hover:text-foreground">releases page</a>. It makes <span class="font-mono">data/</span> and <span class="font-mono">media/</span> beside itself.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Self-hosting -->
+  <section class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
+    <div class="max-w-2xl">
+      <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Made to be run at home</h2>
+      <p class="mt-4 text-lg text-muted-foreground">Small enough for the box in the cupboard, and plain enough to back up with a file copy.</p>
+    </div>
+    <ul class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        selfHost.map((item) => (
+          <li class="border-l pl-5">
+            <h3 class="font-semibold">{item.title}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Appearance -->
+  <section class="mx-auto mt-28 max-w-6xl px-4 sm:px-6">
+    <div class="card grid gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+      <div>
+        <h2 class="text-3xl font-semibold tracking-tight">Yours to colour</h2>
+        <p class="mt-4 text-muted-foreground">
+          Light or dark, and 26 colours. Each person chooses their own, and it follows them to every browser they sign in from. Try one: this page uses the same colours as the app.
+        </p>
+        <div class="mt-5 flex items-center gap-3">
+          <button type="button" data-theme-toggle class="btn btn-outline">Switch light and dark</button>
+          <button type="button" data-color-reset class="btn btn-ghost">Back to zinc</button>
+        </div>
+      </div>
+      <div role="radiogroup" aria-label="Colour" class="grid grid-cols-[repeat(auto-fill,minmax(6.2rem,1fr))] gap-2">
+        {
+          COLOR_SCHEMES.map((option) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={option.name === 'zinc' ? 'true' : 'false'}
+              data-color-choice={option.name}
+              class="flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-sm transition hover:bg-muted/60 aria-checked:border-primary aria-checked:bg-primary/10 aria-checked:font-medium"
+            >
+              <span class="size-4 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/15" style={`background-color: ${option.swatch}`} />
+              {option.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Final call -->
+  <section class="mx-auto mt-28 max-w-3xl px-4 text-center sm:px-6">
+    <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl">Try it beside what you run now</h2>
+    <p class="mt-4 text-lg text-muted-foreground">
+      AlphaReign only reads from Sonarr, Radarr, Shoko, Plex and Jellyfin. It never moves, renames or deletes a file of theirs, so you can bring your titles in and compare.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="/docs/installation/" class="btn btn-primary h-11 px-6 text-base">Install AlphaReign</a>
+      <a href="/docs/" class="btn btn-outline h-11 px-6 text-base">Read the docs</a>
+    </div>
+  </section>
+
+  <script>
+    // Tabs: the screenshots and the ways to install.
+    for (const group of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+      const tabs = [...group.querySelectorAll<HTMLElement>('[role="tab"]')]
+      const choose = (tab: HTMLElement, focus = false) => {
+        for (const other of tabs) {
+          const on = other === tab
+          other.setAttribute('aria-selected', String(on))
+          other.tabIndex = on ? 0 : -1
+          document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !on
+        }
+        if (focus) tab.focus()
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => choose(tab))
+        tab.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight') choose(tabs[(index + 1) % tabs.length], true)
+          if (event.key === 'ArrowLeft') choose(tabs[(index - 1 + tabs.length) % tabs.length], true)
+        })
+      })
+    }
+    // The colour picker recolours this site, as the app's own does.
+    const choices = [...document.querySelectorAll<HTMLElement>('[data-color-choice]')]
+    const show = (name: string) => {
+      document.documentElement.dataset.color = name
+      for (const choice of choices) choice.setAttribute('aria-checked', String(choice.dataset.colorChoice === name))
+    }
+    show(document.documentElement.dataset.color ?? 'zinc')
+    for (const choice of choices) {
+      choice.addEventListener('click', () => {
+        show(choice.dataset.colorChoice!)
+        try {
+          localStorage.setItem('ar-color', choice.dataset.colorChoice!)
+        } catch {}
+      })
+    }
+    document.querySelector('[data-color-reset]')?.addEventListener('click', () => {
+      show('zinc')
+      try {
+        localStorage.removeItem('ar-color')
+      } catch {}
+    })
+  </script>
+</Base>

@@ -1,0 +1,49 @@
+---
+title: Your own settings
+description: Link your Plex or Jellyfin account, get messages on your phone, and choose how AlphaReign looks.
+---
+import Shot from '../../components/Shot.astro'
+
+Every account has a page **My settings**. Open it from the menu at the foot of the side bar. What you set here is yours, and follows you to every browser you sign in from.
+
+<Shot name="account" alt="My settings, with media server accounts, messages, appearance and password" caption="My settings." />
+
+## Your media server accounts
+
+AlphaReign reads what you have watched from your Plex or Jellyfin account. In a just-in-time library, a file you asked for is removed after **you** watched it, so AlphaReign must know which account is yours.
+
+Each media server is listed with **linked as …** or **not linked**.
+
+| Server | How to link |
+| --- | --- |
+| **Plex** | Press **Link with Plex** and approve at plex.tv, in the tab that opens. |
+| **Jellyfin** | Press **Link with Jellyfin** and give your Jellyfin user name and password. |
+
+**Remove the link** undoes it. One media server account can be linked to one AlphaReign user.
+
+If you signed in to AlphaReign with your Plex or Jellyfin account, it is linked already.
+
+## Messages for you
+
+AlphaReign tells you under the bell when a request of yours is allowed or turned down, and when a title you asked for is ready. To get the same messages on your phone, give an address:
+
+1. Choose a **Service**: **ntfy**, **Discord**, **Telegram**, **Gotify**, **Slack** or **Other address**.
+2. Paste the **Address**. For ntfy that is the address of a topic only you know, such as `https://ntfy.sh/a-topic-only-you-know`.
+3. Press **Save**, then **Send a test**.
+
+The address is a secret of its own: who has it can post there. AlphaReign shows only its host afterwards. **Remove** deletes it.
+
+The addresses for each service are described in [Notifications](/docs/notifications/). That page is also about the notifications an admin sets up for the whole install.
+
+## Appearance
+
+- **Light**, **Dark** or **As the device**. Dark is the default.
+- One of 26 colours, from Red to Olive. Zinc is the default.
+
+The page changes at once. The choice is saved on your account, and other people choose their own.
+
+## Password
+
+**Current password** and **New password**, of 10 characters or more. If you sign in with Plex or Jellyfin you have no AlphaReign password yet: leave the first field empty to set one.
+
+An admin who cannot sign in any more can get a new password from the command line: see [Users and sign-in](/docs/users/).

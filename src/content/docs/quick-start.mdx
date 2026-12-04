@@ -1,0 +1,94 @@
+---
+title: Quick start
+description: From a fresh install to the first title on disk, with the first-run guide.
+---
+import Shot from '../../components/Shot.astro'
+
+This page takes you from a fresh install to the first title on disk. It takes about ten minutes if you have your accounts at hand.
+
+## Before you start
+
+Have these ready:
+
+- AlphaReign running: see [Installation](/docs/installation/).
+- A **TMDB API key**. It is free: make an account at themoviedb.org, then **Settings, API**. The v3 key and the v4 read access token both work.
+- For Usenet: the address and API key of a **Newznab indexer**, and the host, user name and password of your **Usenet provider**.
+- For torrents: a **Torznab address** (from Prowlarr or Jackett, for example), or nothing at all: nyaa.si and many public torrent sites can be added by name.
+- Your **Plex** account, or a **Jellyfin** address and API key.
+
+## 1. Make the admin account
+
+Open `http://localhost:8282`. On a new install the first page is **Create the admin account**. Give a user name and a password of at least 10 characters, and press **Create account**.
+
+This account manages everything. You can add accounts for the people you live with later.
+
+> **Note:** When the account was made at the start (`AR_ADMIN_USERNAME` and `AR_ADMIN_PASSWORD`), you see the sign-in page here.
+
+## 2. Follow the first-run guide
+
+The guide opens by itself. It has ten steps. Each step saves when you press **Continue**, nothing in it is final, and everything can be changed later in **Settings**.
+
+<Shot name="wizard-sources" alt="The first-run guide at the step Sources, with switches for Usenet and Torrents" caption="The first-run guide. The step list is at the top." />
+
+| Step | What it asks | Can it wait? |
+| --- | --- | --- |
+| **Admin account** | Done above. | |
+| **Media folder** | One folder. AlphaReign makes a folder in it for each library and one for downloads. The default is `media` beside the program; in Docker it is `/media` and cannot be changed here. | Yes |
+| **Sources** | How you download: **Usenet** (on at first), **Torrents**, or both. This only decides which of the next steps show. | |
+| **Indexers** | Where releases are found. Press **Add an indexer**, choose a known indexer or give an address, and paste the API key. For torrents, **Add a torrent site** lists the sites AlphaReign can search by itself. | Yes |
+| **Usenet servers** | Your provider. Choose it from the list and the address, port and TLS are filled in. | Yes |
+| **Media servers** | Plex: press the sign-in button and approve at plex.tv. Jellyfin: the address and an API key. | Yes |
+| **Quality** | **Any**, **4K**, **1080p** or **720p**, and the switch **Delete a file after it was watched** (just-in-time). | No |
+| **Titles and pictures** | The TMDB API key. | Yes, but search does not work without it |
+| **Bring in what you have** | Import titles from Sonarr, Radarr and Shoko, and files from Plex and Jellyfin. | Yes |
+| **Done** | Shows the folders to add in Plex or Jellyfin. | |
+
+### The Quality step makes your libraries
+
+<Shot name="wizard-quality" alt="The Quality step: four quality levels and the switch Delete a file after it was watched" caption="The Quality step decides the quality and whether files are removed after watching." />
+
+When you press **Continue** on this step, AlphaReign makes a **Movies** and a **Series** library with the quality you chose. Two things to decide here:
+
+- **The quality.** **1080p** is the default and right for most screens. A library can have its own quality later.
+- **Delete a file after it was watched.** This switch is **on** in the guide. With it on, both libraries are just-in-time: AlphaReign downloads what you ask for, keeps the next episodes ready, and removes each file a day after you watched it. The title stays in your library. **Turn it off to keep every file**, as Sonarr and Radarr do.
+
+Read [Just-in-time](/docs/just-in-time/) before you decide, if you are not sure. It can be changed for each library afterwards.
+
+Anime and music libraries are not made by the guide. Add them under **Settings, Libraries**: see [Libraries](/docs/libraries/).
+
+### Finish later
+
+**Finish later** leaves the guide without saving the step you are on. Until the install has a library, an indexer and a Usenet server, Home sends an admin back to the guide. To stop that, go through to the last step and press **Start using AlphaReign**. To see the guide again, turn off **First-run guide finished** under **Settings, General**.
+
+## 3. Point Plex or Jellyfin at the library folders
+
+The last step of the guide names the folders. In Plex or Jellyfin, add a library for each one:
+
+```
+/path/to/media/
+  Movies/      add as a movie library
+  Series/      add as a TV library
+  downloads/   work in progress: do not add this
+```
+
+Then tie each of the server's libraries to the AlphaReign library that uses the same folder: **Settings, Connections**, at the media server. AlphaReign needs this to ask for a rescan when a file arrives, and to read what was watched. See [Plex and Jellyfin](/docs/media-servers/).
+
+## 4. Request something
+
+1. Open **Discover**, or press **Request a title** in the side bar.
+2. Search for a movie or a series.
+3. Press **Request**.
+
+<Shot name="discover" alt="Discover with search results: each poster has a Request button" caption="Discover: search, then Request." />
+
+Open **Activity** to watch it happen: the search, the download with its speed and time left, the check, the unpacking and the move into the library. When it is done, the title shows as **Ready** on Home, Plex or Jellyfin is told to rescan, and you get a message under the bell.
+
+If nothing happens, Home tells an admin what is missing. See [Troubleshooting](/docs/troubleshooting/).
+
+## What to do next
+
+- Add the people you live with: [Users and sign-in](/docs/users/).
+- Tell AlphaReign which releases you like: [Quality and releases](/docs/quality/).
+- Bring in what Sonarr, Radarr, Plex or Jellyfin already have: [Bring in what you have](/docs/import/).
+- Get a message on your phone when something is ready: [Notifications](/docs/notifications/).
+- Understand the states a title goes through: [How it works](/docs/how-it-works/).

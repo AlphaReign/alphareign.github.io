@@ -1,0 +1,54 @@
+---
+title: Introduction
+description: What AlphaReign is, what it replaces, and where to start.
+---
+import Shot from '../../components/Shot.astro'
+
+AlphaReign Server is one self-hosted app for movies, series, anime and music. It does the work of Sonarr, Radarr, Lidarr, Prowlarr, Bazarr, Seerr, Shoko and SABnzbd, and it has a Usenet downloader and a torrent client inside it.
+
+It can also do something those apps do not: keep the full catalogue while holding only the files someone is about to watch. That is called [just-in-time](/docs/just-in-time/), and it is off until you turn it on.
+
+<Shot name="library" alt="The Library page of AlphaReign, with posters grouped by library" caption="The library: every title in the catalogue, on disk or not." />
+
+## What it does
+
+- **Find and request.** Search or browse movies, series and anime (from TMDB) and music (from MusicBrainz). Request a title, or add it first to change its settings. Requests of household users can wait for an admin. See [Find and request](/docs/requesting/).
+- **Download.** Usenet, with repair and unpacking inside AlphaReign, and torrents, with seeding. Releases come from Newznab and Torznab indexers, nyaa.si, and the torrent sites that Jackett definitions describe. See [Indexers](/docs/indexers/), [Usenet](/docs/usenet/) and [Torrents](/docs/torrents/).
+- **Choose releases.** Four quality levels, or profiles and custom formats behind **Show advanced**. For a library and for one title: preferred groups, words and languages in order, things a release must have, indexers in order, and one release group for a season. See [Quality and releases](/docs/quality/).
+- **Just-in-time.** Keep a few episodes ahead and delete each one after it is watched, or work a season at a time. Plex and Jellyfin report what was watched. A library can also just keep its files. See [Just-in-time](/docs/just-in-time/).
+- **Anime.** Numbers counted from the first episode, batches, other names, seasons as releases count them, and AniDB to identify files by their content. See [Anime](/docs/anime/).
+- **After the download.** Naming and folders, subtitles from OpenSubtitles, tags for music, and conversion with ffmpeg where a library asks for it. See [Folders and file names](/docs/files/) and [Subtitles](/docs/subtitles/).
+- **Look after it.** Activity, a list of what is missing, a calendar, health checks, weekly backups of the database, and notifications. See [Activity and calendar](/docs/activity/).
+
+## What you need
+
+| You need | For |
+| --- | --- |
+| A machine that is always on | Linux, macOS or Windows, x86-64 or ARM. Docker works too. |
+| A free TMDB API key | Names, episodes and posters. Without it AlphaReign cannot search for titles. |
+| An indexer | Where releases are found: a Newznab indexer for Usenet, or a Torznab address, nyaa.si or a torrent site for torrents. |
+| A Usenet provider | Only when you download from Usenet. |
+| Plex or Jellyfin | To watch, and to tell AlphaReign what was watched. Just-in-time needs one, or watched marks set by hand. |
+
+You do not need another download program, a database server or a separate indexer manager.
+
+## Where to start
+
+1. [Install AlphaReign](/docs/installation/): Docker, a program you download, or built from source.
+2. Follow the [quick start](/docs/quick-start/): the first-run guide takes you from the admin account to the first request.
+3. Read [How it works](/docs/how-it-works/) once. It explains libraries, requests and the states a title goes through, in five minutes.
+4. If you run Sonarr, Radarr or Shoko now, see [Bring in what you have](/docs/import/). AlphaReign only reads from them.
+
+## Where it stands
+
+AlphaReign is at version 0.1. Every part has a first build, and it is honest to say what has been proven and what has not.
+
+**Run against real services:** a movie and a series over Usenet from end to end (search, download, unpack, import, watched in Plex and Jellyfin, deleted), one torrent with seeding, TMDB and MusicBrainz lookups, nyaa.si, a number of public torrent sites, an AniDB sign-in, and one conversion with ffmpeg.
+
+**Covered by automated tests, not yet run against a real service:** season packs and whole-season mode, release preferences and requirements, request approval, private torrent sites, FlareSolverr, AniDB file lookups and MyList, subtitles, album downloads, sign-in by a second household member, and the import from Sonarr, Radarr, Shoko, Plex and Jellyfin.
+
+Pages in these docs say so where a feature belongs to the second list. Keep a backup of anything you cannot replace, and [tell us](https://github.com/AlphaReign/AlphaReign/issues) what you find.
+
+## Licence
+
+AlphaReign is free software under the GPL-3.0-or-later licence. The source is at [github.com/AlphaReign/AlphaReign](https://github.com/AlphaReign/AlphaReign).

@@ -1,0 +1,91 @@
+---
+title: Activity and calendar
+description: Watch downloads as they happen, see what is missing, read the history, and follow the calendar.
+---
+import Shot from '../../components/Shot.astro'
+
+**Activity** is where an admin sees what AlphaReign is doing now and what it has done. **Calendar** is for everyone: it shows what airs and comes out soon.
+
+## Activity
+
+<Shot name="activity" alt="The Activity page: four number cards and the list Downloading now" caption="Activity, on the Now tab." />
+
+Open **Activity** under **Manage** in the side bar, or press the **downloading** link at the top of any page. Only admins have it.
+
+### The four numbers
+
+| Card | Shows |
+| --- | --- |
+| **Downloads in progress** | How many, and whether they come from Usenet, torrents or both. Also how many torrents are seeding. |
+| **Speed** | Of all connections together. |
+| **Time left** | At the speed of this moment. Checking and unpacking come after. |
+| **Background work** | Jobs that run now and jobs that wait: searches, imports and checks. |
+
+### Pause downloads
+
+**Pause downloads**, at the top right, pauses every download: **For 1 hour**, **For 8 hours** or **Until I resume them**. Downloads that run stop where they are, and nothing new starts. Searches and imports go on as usual. The button then reads **Resume downloads**, and Home shows a warning while the pause lasts.
+
+### Now
+
+**Downloading now** has a box for each download: the title, the release name, a progress bar, the speed and the time left. It updates every second. Under the bar are the steps a Usenet download goes through:
+
+```
+Download  →  Check  →  (Repair)  →  Unpack  →  Import
+```
+
+| Control | What it does |
+| --- | --- |
+| The double arrow, on a download that waits | **Download this one next**: puts it at the front of the queue. |
+| The cross | Stops the download. AlphaReign looks for another release. |
+
+A download that waits because of a problem says why, such as not enough disk space, and is tried again in a few minutes.
+
+**Working on** lists what runs in the background right now, in plain words: "Searching the indexers for a release", "Moving a finished download into the library", "Reading what was watched from Plex and Jellyfin".
+
+### Downloads
+
+The **Downloads** tab lists what is downloading now, then the last 100 finished and failed downloads, each with its state: **Waiting**, **Downloading**, **Checking**, **Repairing**, **Unpacking**, **Importing**, **Imported**, **Failed**, **Cancelled** or **Paused**. A torrent that seeds shows how much it has given back. A failed download shows its error.
+
+Below it is the **Blocklist**: releases that failed. AlphaReign does not take them again unless you press **Allow again**.
+
+### Missing
+
+The **Missing** tab lists everything that was asked for and has no file yet, the longest wait first, each with the reason when there is one. AlphaReign searches again by itself, less and less often as time passes. To search at once:
+
+- the magnifier on a row: **Search again now**,
+- **Search again for all**.
+
+### History
+
+The **History** tab lists the last 200 events, newest first: requested, cancelled, grabbed, imported, download failed, unavailable, watched, deleted, moved, removed and problem. Each has who did it and when, and links to its title.
+
+### Jobs
+
+With **Show advanced** on (the button is on the **Settings** page), Activity has a fifth tab, **Jobs**: the last 100 background jobs with their state and error, and **Scheduled**, the work that repeats with its interval and next time.
+
+## Requests that wait, and reported problems
+
+When there are any, two cards show at the top of Activity and on the admin's Home:
+
+- **Requests that wait for you**: each with **Allow** and **Turn down**. Nothing is searched for or downloaded until you allow a request. This only happens when **Requests wait for an admin** is on. See [Users and sign-in](/docs/users/).
+- **Reported problems**: each with **Replace the file**, **Find subtitles** (for a subtitles report) and **Close**. See [Library and titles](/docs/library/#report-a-problem).
+
+## Calendar
+
+<Shot name="calendar" alt="The Calendar page: days with the episodes and movies of each" caption="Calendar: a week back, four weeks ahead." />
+
+**Calendar** shows episodes and movies from a week ago to four weeks ahead, by day. Each entry has the title, the episode, and its state badge, and opens the title's page. Episodes are placed by air date and movies by release date. Specials are not shown.
+
+The switch at the top right chooses between **Requested**, the titles somebody has asked for, and **Everything in the library**.
+
+### Follow it in your own calendar
+
+**Follow in your own calendar** shows an address that ends in `.ics`. Add it in your calendar app as a calendar to follow. It shows the requested titles, a month back and three months ahead, as all-day events.
+
+> **Note:** The address holds a key in place of a sign-in, and it is one address for the whole install. Whoever has it can read the calendar, so keep it to yourself.
+
+## Health and system (Home, admins)
+
+Problems that need you are not on Activity but on **Home**: coloured boxes that say what is wrong and link to where it is fixed. They are checked every five minutes. [Troubleshooting](/docs/troubleshooting/) lists each one.
+
+Under them, the **System** cards show free disk space in the media folder, how long AlphaReign has run, its version, and the size of the database.

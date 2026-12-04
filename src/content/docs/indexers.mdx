@@ -1,0 +1,144 @@
+---
+title: Indexers
+description: Add Newznab and Torznab indexers, nyaa.si and torrent sites, and see how AlphaReign searches them.
+---
+import Shot from '../../components/Shot.astro'
+
+An indexer is where AlphaReign searches for releases. You add indexers under **Settings, Connections**, in the **Indexers** card. They are also a step of the first-run guide. AlphaReign searches them itself: you do not need Prowlarr or Jackett.
+
+<Shot name="settings-connections" alt="The Connections tab of Settings with the Indexers card" caption="Settings, Connections" />
+
+## The four kinds
+
+| Kind | For | What you need |
+| --- | --- | --- |
+| Newznab | Usenet | The address of the indexer and your API key. |
+| Torznab | Torrents | A Torznab address, for example from Prowlarr or Jackett. |
+| nyaa.si | Torrents, mostly anime | Nothing. AlphaReign reads nyaa.si itself. |
+| Site definition | Torrents | A torrent site that a Jackett definition describes. Some need an account. |
+
+A Usenet indexer also needs a [Usenet server](/docs/usenet/) to download from. At the same quality a Usenet release is taken before a torrent: see [Quality and releases](/docs/quality/).
+
+## Add an indexer
+
+1. Press **Add an indexer**.
+2. Choose the **Kind**: **Usenet** or **Torrents**.
+3. Choose the indexer or the source. For Usenet this is a known indexer or **Another Newznab indexer**. For torrents it is a Torznab address or nyaa.si.
+4. Fill in **Name**, **Address** and **API key**. A known indexer fills in the name and the address for you.
+5. Press **Test**, then **Save**.
+
+The known Usenet indexers are abNZB, altHUB, AnimeTosho, DOGnzb, DrunkenSlug, GingaDADDY, Miatrix, Newz69, NinjaCentral, Nzb.life, NZBCat, NZBFinder, NZBgeek, NzbNoob, NZBNDX, NzbPlanet, NZBStars and Tabula Rasa. AnimeTosho and nyaa.si need no key.
+
+| Field | Rule |
+| --- | --- |
+| **Name** | 1 to 64 characters, not used by another indexer. |
+| **Address** | Starts with `http://` or `https://`. |
+| **API key** | Saved in the database and never shown again. |
+
+### What Test does
+
+**Test** saves nothing. For Newznab and Torznab it asks the address what it can do, then makes one search with your key, because some indexers answer the first question without a key. For nyaa.si it reads the feed. A good answer shows "The indexer answered and accepted the key." A bad one shows the reason.
+
+**Save** does not test first, so an indexer can be saved untested.
+
+> **Note:** The name, address and key of a saved Newznab, Torznab or nyaa.si indexer cannot be changed. Remove it and add it again. The bin removes an indexer at once, without a question.
+
+Newznab, Torznab and nyaa.si indexers can also be listed in `alphareign.yaml`. See [Configuration](/docs/configuration/).
+
+## Add a torrent site
+
+AlphaReign searches these sites with the definitions of the Jackett project. They are not part of AlphaReign.
+
+1. Press **Add a torrent site**.
+2. The first time, press **Fetch the site definitions**. About 590 sites are fetched and kept in `definitions/` of the data folder.
+3. Type a name or a language in **Find a torrent site** and choose a site. Each shows **Public**, **Needs an account** or **Private**. The first 60 that fit are shown.
+4. Fill in what the site asks for, such as a user name, a password or a cookie. **Address** is optional: empty uses the site's usual address.
+5. Press **Test**. It runs one search without saving and shows "The site answered with 12 releases.", with the number it found.
+6. Press **Save**.
+
+A saved site has a pencil to change its settings. Saved passwords, cookies and keys are not shown. Leave such a field empty to keep what is saved.
+
+### What works and what does not
+
+- A site that AlphaReign cannot search is greyed out and shows **Not yet** with the reason.
+- A sign-in that asks for a captcha is not supported: "its sign-in asks for a captcha". Where the definition offers a sign-in with a cookie, that works.
+- A site with a way of signing in that AlphaReign does not know is not supported.
+- Indexers that Jackett and Prowlarr build in their own code, not as a definition, are not in the list.
+- The `.torrent` file of a site with a sign-in is fetched with your session on that site.
+- Definition sites are searched by name only. They are not watched for new releases.
+
+> **Note:** Private torrent sites and FlareSolverr are covered by automated tests only. A number of public sites were run for real.
+
+### The weekly update
+
+Once you have fetched the definitions, AlphaReign fetches the newest ones every 7 days. **Fetch the newest definitions** does it now. If the definition of a saved site is gone, its form says "The definition of this site is not here any more. Fetch the site definitions again."
+
+## An indexer row
+
+Each row shows the name, **Usenet** or **Torrents**, the kind, the address, and whether an API key is saved. The switch **Use** turns the indexer off without removing it.
+
+### Limits
+
+With **Show advanced** on, the gauge button opens **Limits**. An empty field is no limit, or the setting for all torrents.
+
+| Field | Shown for | Range | What it does |
+| --- | --- | --- | --- |
+| **Searches a day, at most** | All | 0 to 100000 | An indexer that has used its searches for the day is left out until some are free again. |
+| **Fewest seeders** | Torrents | 0 to 10000 | A torrent with fewer is not taken. |
+| **Seed until this ratio (%)** | Torrents | 0 to 10000 | Goes before the setting for all torrents. |
+| **Seed for at most (hours)** | Torrents | 0 to 100000 | Goes before the setting for all torrents. |
+
+Searches are counted in calls over the last 24 hours. One search can need several calls: a search for an anime episode can count as five. The row then shows how many are used. The panel also shows the last 7 days: the searches, how many failed, and the average time of an answer.
+
+See [Torrents](/docs/torrents/) for the seeding rules.
+
+### After errors
+
+An indexer that answers with an error is left out for a time, and the row shows **Paused after errors** with the last error. The wait grows with each failure in a row:
+
+1 minute, 5 minutes, 15 minutes, 30 minutes, 1 hour, 3 hours, 6 hours, 12 hours, then 24 hours.
+
+One good answer clears it. To try now, turn the indexer off and on. Home shows a warning while indexers are paused.
+
+## How AlphaReign finds releases
+
+There are two ways, and both use the same rules to judge a release.
+
+### Watching for new releases
+
+Every 15 minutes AlphaReign reads the newest 100 releases of each Newznab and Torznab indexer and of nyaa.si, and takes what is wanted. It costs each indexer one call. A release is judged when its name holds the name of a title that is waiting.
+
+The switch is **Watch the indexers for new releases** (`indexers.poll_feeds`, on by default). It is in the **Torrent sites** card under **Settings, Connections**, with **Show advanced**. Despite the card's name, it is for every indexer. Off: a wanted title is only searched for by name.
+
+### Searching by name
+
+When a title is requested, AlphaReign searches every indexer that is in use, Usenet and torrents at once. At most two searches run at a time. A search widens until something is found:
+
+| Wanted | Newznab and Torznab |
+| --- | --- |
+| Movie | By IMDb id, then by name and year. |
+| Episode | By TVDB id with season and episode, then by name and `S01E05`. For a daily show also by date. In an anime library also by the absolute number, under up to three other names. Last, the name alone. |
+| Album | By artist and album, then both as plain words. |
+
+nyaa.si and definition sites are searched by words, with several names of the title: its name, its original name and its other names.
+
+Every release found is kept with its verdict and shown on the title page, allowed or not.
+
+### When nothing is found
+
+The title shows **Unavailable** with the reason, and AlphaReign searches again by name after 15 minutes, then 1 hour, then 6 hours, then every 24 hours without end. The 15-minute watch goes on beside that. **Search again now** under **Activity**, **Missing** searches at once.
+
+There is no timed switch from Usenet to torrents. A torrent is taken when no allowed Usenet release exists.
+
+## FlareSolverr and a proxy
+
+Both are in the **Torrent sites** card under **Settings, Connections**, with **Show advanced**.
+
+| Setting | Key | What it does |
+| --- | --- | --- |
+| **FlareSolverr address** | `indexers.flaresolverr_url` | Some torrent sites put a browser check in front of their pages. FlareSolverr is a separate program that passes it. Give its address, for example `http://localhost:8191`. |
+| **Proxy for the web** | `network.proxy_url` | An address such as `http://proxy.lan:3128` or `socks5://127.0.0.1:1080`. Start AlphaReign again after a change. |
+
+FlareSolverr is used for definition sites, and only for plain page requests. A site that shows its check on another kind of request cannot be passed. Without an address such a site answers "it shows a browser check".
+
+With a proxy, AlphaReign reaches indexers, torrent sites, TMDB and every other website through it. Machines in your own network, such as Plex, are reached directly. Usenet servers do not use it.

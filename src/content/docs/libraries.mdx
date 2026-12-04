@@ -1,0 +1,140 @@
+---
+title: Libraries
+description: Make libraries for movies, series, anime and music, and set the folder, quality and file rules of each.
+---
+import Shot from '../../components/Shot.astro'
+
+A library is a folder in the media folder, with a type, a quality and a rule for its files. Every title is in one library. You manage libraries under **Settings, Libraries**. Only an admin can do this.
+
+<Shot name="settings-libraries" alt="The Libraries tab of Settings with two libraries and the New library form" caption="Settings, Libraries" />
+
+## Types
+
+| Type | What it holds | Notes |
+| --- | --- | --- |
+| **Movies** | One file for each title. | |
+| **Series** | Seasons and episodes. | |
+| **Anime** | Series with anime numbering, batches and AniDB. | A title in it is still a series. See [Anime](/docs/anime/). |
+| **Music** | Artists and albums. | Files are always kept. See [Music](/docs/music/). |
+
+The first-run guide makes a **Movies** and a **Series** library for you. It makes no anime or music library.
+
+## Make a library
+
+1. Open **Settings, Libraries** and choose a type under **New library**. Nothing else is asked until you choose one.
+2. Fill in the form and press **Add library**.
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| **Name** | The type's name, or "Movies 2" and so on when taken | 1 to 64 characters. No two libraries can have the same name, whatever the case. |
+| **Folder in the media folder** | Follows the name | The folder is made if it is not there. A folder that has files already is fine. Write a folder inside a folder with a slash, as in `Kids/Movies`. |
+| **Files** | **Keep files** | **Keep files** never deletes. **Just-in-time: remove after watching** removes a file after its requester watched it. |
+| **Quality** | **1080p** | **Any**, **4K**, **1080p** or **720p**. See [Quality and releases](/docs/quality/). |
+| **Season folders** (series, anime) | On | Episodes go in `Season 01` folders inside the series folder. |
+| **A season at a time** (series, anime, just-in-time only) | Off | Fetch the season being watched whole and keep it until all of it is watched. |
+| **Episodes to keep ahead** (when **A season at a time** is off) | Empty | 1 to 50. Empty takes **Keep ahead (episodes)** from **Settings, Storage**. |
+| **Make this the default** | Off | Shown when another library of the type exists. |
+
+Under these fields is a box with the settings of the type, described in [Settings for each type](#settings-for-each-type).
+
+### Rules for the folder
+
+- It is a folder inside the media folder, not a full path. It has 1 to 200 characters.
+- It has no `.` or `..` parts, none of the characters `< > : " | ? *`, and no name that ends in a dot.
+- Its first part cannot be `downloads`. That is where unfinished downloads are kept.
+- It cannot be the folder of another library, or lie inside one or around one.
+
+> **Note:** The form says that an empty **Episodes to keep ahead** takes the number "set under General". The setting is on the **Storage** tab, in the **Just-in-time** card.
+
+Libraries can also be listed in `alphareign.yaml`, so they are made at the first start. See [Configuration](/docs/configuration/).
+
+## Several libraries of one type
+
+You can have several libraries of a type, such as Movies and Kids Movies. One of them is the default: a request that names no library goes there. The first library of a type is the default by itself.
+
+- A library that is the default shows a **Default** badge when the type has more than one library.
+- **Make default** on another library row moves the default there.
+- When several libraries fit a title, the request button on Discover has a small drop-down to choose one. A series can go in a series or an anime library.
+
+## Keep files or just-in-time
+
+The **Files** drop-down on a library row has two values.
+
+| Value | What happens |
+| --- | --- |
+| **Keep files** | Every file stays until you remove it. |
+| **Just-in-time** | A file is removed after the person who requested it has watched it. The title stays in the library. |
+
+**Just-in-time** can only be chosen when **Enable just-in-time** is on under **Settings, Storage**. A music library always keeps its files. One title can go against its library: see [Just-in-time](/docs/just-in-time/).
+
+## Quality
+
+The **Quality** drop-down on the row sets what the library accepts. A change is saved at once. With **Show advanced** on, the drop-down also lists the quality profiles you made yourself. [Quality and releases](/docs/quality/) says what each level accepts.
+
+## Preferences
+
+**Preferences** on a library row opens a panel with three boxes. Every change is saved at once.
+
+### Settings for each type
+
+| Type | Setting | Values and default |
+| --- | --- | --- |
+| Movies | **Days to wait after a movie comes out** | 0 to 365. Empty takes the number under **Settings, Quality**. |
+| Movies | **Largest movie (GB)** | 0 to 1000. 0 is no limit for this library. Empty takes the number under **Settings, Quality**. |
+| Series | **Largest episode (GB)** | As above. |
+| Anime | **Dual audio** | **Take any sound** (default), **Prefer dual audio**, **Only dual audio**. |
+| Anime | **Ask AniDB about the files** | On. It also needs your AniDB account under **Settings, Anime**. |
+| Anime | **Search by absolute number** | On. Turn it off for anime that is released with seasons, as in S02E12. |
+| Anime | **Largest episode (GB)** | As above. |
+| Music | **Kinds of albums to list** | Empty takes the list under Settings. |
+| Music | **Refuse an album with tracks missing** | **As for all** (default), **Yes**, **No**. |
+| Music | **Write tags in new albums** | **As for all** (default), **Yes**, **No**. |
+
+### Release preferences
+
+Three lists say which releases the library likes: **Preferred**, **Must have** and **Must not have**. A series or anime library also has the switch **Keep a season with one release group**. [Quality and releases](/docs/quality/) describes them.
+
+### Other options
+
+| Option | Shown for | What it does |
+| --- | --- | --- |
+| **Indexers** | With **Show advanced**, or when set | The indexers this library likes best, in order, and **Search only these indexers**. See [Quality and releases](/docs/quality/). |
+| **Season folders** | Series, anime | Off puts episodes straight in the folder of the series. Files that are there already are not moved. |
+| **A season at a time** | Series, anime, when the library is just-in-time | See [Just-in-time](/docs/just-in-time/). |
+| **Subtitle languages** | Not music. With **Show advanced**, or when set | Codes with commas between, such as `en, nl`. Empty takes the languages from **Settings, Subtitles**. See [Subtitles](/docs/subtitles/). |
+| **Convert new videos** | Not music. With **Show advanced**, or when on | Converts each new video with ffmpeg. See [Files and folders](/docs/files/). |
+
+> **Note:** The number of episodes to keep ahead can only be set when the library is made. The row and the panel have no field for it. You can still change it for everyone under **Settings, Storage**, and for one request on a title page.
+
+## Files that are already in the folder
+
+**Find files** on a library row looks through the folder for video and sound files AlphaReign does not know. It runs in the background and never moves or renames a file.
+
+- Movies: the folder under the library names the title, as in `Heat (1995)`. A loose file is named by itself.
+- Series and anime: the top folder names the series, and the file name must name the season and episode.
+- Music: the folders must be `Artist/Album (Year)`.
+
+When it is done the row shows a line such as "Last look 5 minutes ago: 120 video files, 110 added, 6 known already, 4 not recognised." Press **Show them** to see each file that was not recognised, with the reason. At most 200 are listed.
+
+To tie such a file to a title yourself, press **Assign** beside it and choose the movie, episode or album. The file stays where it is and keeps its name.
+
+Files that Plex or Jellyfin already know can also come in through [Import](/docs/import/).
+
+## Move a title to another library
+
+1. Open the page of the title and press **Settings for this title**.
+2. In the box **Library**, choose the other library and press **Move**.
+
+The files go to the folder of that library. From then on the title follows that library's quality, preferences and choice to keep files. A movie goes to a movie library, a series to a series or anime library, an artist to a music library. The box does not show when no other library fits. Nothing changes when a file cannot be moved, and a move is refused while a download of the title is being put in its folder.
+
+## Rename a library
+
+Press the pencil beside the name, type the new name and press **Save**. The folder keeps its name.
+
+## Remove a library
+
+Press the bin on the row. The library is removed at once, without a question.
+
+- A library with titles cannot be removed. Move or remove its titles first.
+- The folder is left on disk.
+- If it was the default, the oldest other library of the type becomes the default.

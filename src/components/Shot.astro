@@ -1,0 +1,30 @@
+---
+// A screenshot of the app in its light and its dark form; the page shows the one that fits.
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+
+interface Props {
+  name: string
+  alt: string
+  caption?: string
+  eager?: boolean
+  frame?: boolean
+  class?: string
+}
+const { name, alt, caption, eager = false, frame = true, class: className } = Astro.props
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.webp', { eager: true })
+const dark = files[`../assets/shots/${name}.webp`]?.default
+const light = files[`../assets/shots/${name}-light.webp`]?.default ?? dark
+if (!dark) throw new Error(`No screenshot named ${name}`)
+const widths = [640, 960, 1440, 1920]
+const sizes = '(min-width: 1280px) 1100px, 94vw'
+const loading = eager ? 'eager' : 'lazy'
+---
+
+<figure class:list={[className]}>
+  <div class:list={[frame && 'overflow-hidden rounded-xl border bg-card shadow-2xl shadow-black/20 dark:shadow-black/60']}>
+    <Image src={light} alt={alt} widths={widths} sizes={sizes} loading={loading} class="shot-light h-auto w-full" />
+    <Image src={dark} alt={alt} widths={widths} sizes={sizes} loading={loading} class="shot-dark h-auto w-full" />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

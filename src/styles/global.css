@@ -1,0 +1,282 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+/* A copy of the app's colour schemes (server/web/src/color-schemes.css), so the site and the app match. */
+@import './color-schemes.css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+}
+
+/* The same radius as the app. The colours come from the scheme named on <html data-color>. */
+:root {
+  --radius: 0.8rem;
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: 'ss01', 'cv11';
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--ar-grad-1) 35%, transparent);
+  }
+}
+
+@utility ar-gradient-text {
+  background-image: linear-gradient(120deg, var(--ar-grad-1), var(--ar-grad-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility ar-gradient {
+  background-image: linear-gradient(120deg, var(--ar-grad-1), var(--ar-grad-2));
+}
+
+/* Buttons, as in the app. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  padding-inline: 1rem;
+  border-radius: var(--radius-lg);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+  cursor: pointer;
+}
+@utility btn-primary {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  &:hover {
+    background-color: color-mix(in oklab, var(--primary) 88%, transparent);
+  }
+}
+@utility btn-outline {
+  border: 1px solid var(--input);
+  background-color: color-mix(in oklab, var(--card) 60%, transparent);
+  &:hover {
+    background-color: var(--accent);
+  }
+}
+@utility btn-ghost {
+  color: var(--muted-foreground);
+  &:hover {
+    background-color: var(--accent);
+    color: var(--foreground);
+  }
+}
+
+@utility card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-color: color-mix(in oklab, var(--card) 70%, transparent);
+}
+
+/* Screenshots come in a light and a dark form; the one that fits the page is shown. */
+.shot-light {
+  display: block;
+}
+.shot-dark {
+  display: none;
+}
+.dark .shot-light {
+  display: none;
+}
+.dark .shot-dark {
+  display: block;
+}
+
+/* Code blocks: Shiki writes both themes as variables. */
+.astro-code {
+  background-color: color-mix(in oklab, var(--muted) 70%, transparent) !important;
+}
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+}
+
+/* Documentation text. */
+.prose {
+  color: var(--foreground);
+  line-height: 1.7;
+  font-size: 0.975rem;
+  max-width: 46rem;
+}
+.prose > * + * {
+  margin-top: 1.1rem;
+}
+.prose h2 {
+  margin-top: 2.6rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--border);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.prose h3 {
+  margin-top: 2rem;
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.prose h4 {
+  margin-top: 1.5rem;
+  font-weight: 600;
+}
+.prose :is(h2, h3, h4) a {
+  color: inherit;
+  text-decoration: none;
+}
+.prose a {
+  color: var(--foreground);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--ar-grad-1) 70%, transparent);
+  text-underline-offset: 3px;
+}
+.prose a:hover {
+  text-decoration-color: var(--foreground);
+}
+.prose strong {
+  font-weight: 600;
+}
+.prose ul {
+  list-style: disc;
+  padding-left: 1.3rem;
+}
+.prose ol {
+  list-style: decimal;
+  padding-left: 1.3rem;
+}
+.prose li + li,
+.prose li > ul,
+.prose li > ol {
+  margin-top: 0.4rem;
+}
+.prose li::marker {
+  color: var(--muted-foreground);
+}
+.prose :not(pre) > code {
+  padding: 0.12em 0.4em;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background-color: color-mix(in oklab, var(--muted) 70%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.prose blockquote {
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--ar-grad-1);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in oklab, var(--muted) 45%, transparent);
+  color: var(--muted-foreground);
+}
+.prose blockquote strong {
+  color: var(--foreground);
+}
+.prose .table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.prose th {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.prose th,
+.prose td {
+  padding: 0.6rem 0.85rem;
+  vertical-align: top;
+}
+.prose tr + tr td {
+  border-top: 1px solid var(--border);
+}
+.prose thead + tbody tr:first-child td {
+  border-top: 1px solid var(--border);
+}
+.prose hr {
+  margin-block: 2rem;
+  border-color: var(--border);
+}
+.prose figure {
+  margin-block: 1.6rem;
+}
+.prose figcaption {
+  margin-top: 0.6rem;
+  color: var(--muted-foreground);
+  font-size: 0.85rem;
+  text-align: center;
+}

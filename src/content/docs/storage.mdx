@@ -1,0 +1,209 @@
+---
+title: Storage and backups
+description: The data folder and the media folder, disk space rules, weekly backups, restore, updates and moving an install.
+---
+import Shot from '../../components/Shot.astro'
+
+AlphaReign keeps everything in two folders: the data folder and the media folder. Nothing that matters is anywhere else. That makes backups, updates and a move to another machine simple.
+
+<Shot name="settings-storage" alt="The Storage tab of Settings with the cards Just-in-time, Storage and Backups" caption="Settings, Storage" />
+
+## The two folders
+
+| Folder | Holds | Where it is |
+| --- | --- | --- |
+| Data folder | The database with every setting, backups, logs, cache | `data` in the folder the program is in. In Docker: `/data` |
+| Media folder | One folder for each library, and the downloads | `media` in the folder the program is in. In Docker: `/media` |
+
+"The folder the program is in" is the folder of the program file itself, not the folder you start it from.
+
+### The data folder
+
+Set it with `--data-dir`, `AR_DATA_DIR` or `data_dir` in `alphareign.yaml`. See [Configuration](/docs/configuration/).
+
+| In it | What it is |
+| --- | --- |
+| `alphareign.db` | The database: catalogue, requests, history, users and every setting. Beside it, while AlphaReign runs, `alphareign.db-wal` and `alphareign.db-shm` |
+| `alphareign.lock` | The lock that keeps a second AlphaReign off this folder |
+| `backups/` | The weekly copies of the database |
+| `alphareign.vN.bak` | A copy of the database from before an update changed it |
+| `alphareign.db.before-restore` | The database from before the last restore |
+| `logs/` | A log file for each day |
+| `cache/` | Pictures and other things that can be fetched again |
+| `definitions/` | The torrent site definitions, once you fetched them |
+| `torrent-state/` | The state of running torrents, so they go on after a restart |
+
+The database holds your saved keys, tokens and passwords of other services. Keep the data folder and its backups private.
+
+### The media folder
+
+Which folder is used, in this order:
+
+1. The folder given at start: `--media-dir`, `AR_MEDIA_DIR` or `media_dir` in `alphareign.yaml`. It is then fixed, and the app shows it as read-only.
+2. Else the setting **Top folder for media** (`storage.media_dir`) under **Settings, General**, when it is not empty. Give a full path, such as `/srv/media` or `D:\Media`.
+3. Else `media` in the folder the program is in.
+
+When you change the setting, AlphaReign makes the folder if it is not there and checks that it can write in it. Files that are in another place already are not moved.
+
+The layout:
+
+```
+/srv/media/
+  Movies/              a folder for each library
+    Heat (1995)/
+  Series/
+    Dark (2017)/
+      Season 01/
+  downloads/
+    usenet/            downloads in progress
+    torrents/          downloads in progress, and torrents that still seed
+```
+
+- Each library has a folder in the media folder. You give it when you make the library, and it can be a folder inside a folder, such as `Kids/Movies`. See [Libraries](/docs/libraries/).
+- Point Plex and Jellyfin at the library folders. Do not add `downloads` to them.
+- A library folder cannot be named `downloads`, and cannot lie inside or around the folder of another library.
+- Keep downloads and libraries on one disk, as this layout does. A finished download is then moved, not copied, and a torrent shares one file between the library and the seeding copy. See [Folders and file names](/docs/files/).
+
+## Disk space rules
+
+Two settings are in the card **Storage** under **Settings, Storage**.
+
+| Setting | Key | Default | What it does |
+| --- | --- | --- | --- |
+| **Most space the libraries may take (GB)** | `storage.budget_gb` | 0, no limit | Over the limit, AlphaReign makes room in just-in-time libraries |
+| **Minimum free space (GB)** | `storage.min_free_gb` | 20 | Below this much free space on the disk of the media folder, AlphaReign makes room and holds new downloads. Shows with **Show advanced** on |
+
+The space the libraries take is the sum of the sizes of all library files AlphaReign knows. Downloads in progress do not count.
+
+### Making room
+
+Every five minutes AlphaReign checks both rules. When space must be freed and just-in-time is on, it deletes in this order until there is enough:
+
+1. Files that were watched by their requester and wait for the delete delay, oldest first. The delay is cut short.
+2. Files that were fetched for a request that has ended or was cancelled, oldest first.
+
+Never deleted to make room:
+
+- anything in a library that keeps its files, any title set to **Keep files**, and all music;
+- files that an open request still holds, so somebody still waits to watch them;
+- files that were never requested: found in a folder, imported from Plex or Jellyfin, or the extra episodes of a season pack.
+
+Each deletion is in the history as "Made room". When not enough can be freed, nothing more is deleted and the log says so. With just-in-time off, nothing is deleted for space at all.
+
+### Free space and downloads
+
+- **Usenet:** before a download starts, there must be room for twice its size (the download and the unpacked copy) plus the minimum free space. If not, the download waits and is tried again every 10 minutes. It shows "not enough disk space" with the numbers. The release is not blocked.
+- **Torrents:** once the size is known, what is left to fetch plus the minimum free space must be free. If not, the torrent fails with the same message and the next release is tried.
+- Home shows a warning when free space is under the minimum: "Downloads wait."
+
+The card **Just-in-time** on the same tab is covered in [Just-in-time](/docs/just-in-time/).
+
+## Backups
+
+A backup is one file: a copy of the database, made while AlphaReign runs. It holds the catalogue, the requests, the history and every setting, with the saved keys and tokens. The media files are not in it, nor the logs, the cache, the definitions or the state of torrents.
+
+| | |
+| --- | --- |
+| Where | `backups/` in the data folder |
+| Name | `alphareign-YYYY-MM-DD-HHMMSS.db`, with the time in UTC |
+| When | About once a week. AlphaReign checks each hour and writes one when the newest is a week old. The first is written within an hour of the first start |
+| How many | **Weekly backups to keep** (`backup.keep`): default 4, 0 to 52. The oldest beyond that number are deleted. 0 makes no weekly backups |
+
+**Weekly backups to keep** is under **Settings, General**, in the card **System**, with **Show advanced** on.
+
+### Make one now, and download
+
+1. Open **Settings, Storage** and find the card **Backups**.
+2. Press **Back up now**. A copy is written beside the weekly ones.
+3. Press **Download** on a row to save the file through your browser.
+
+A copy made by hand does not push out a weekly one at once: AlphaReign then keeps one more than the setting, and at least two files. It works with the setting at 0 too.
+
+The backups are on the same disk as the database. Download one now and then, or copy the `backups` folder to another machine, so a broken disk does not take both.
+
+### Restore
+
+There is no restore in the app. Stop AlphaReign and start it once with the file:
+
+```bash
+alphareign --restore /path/to/alphareign-2026-11-27-090052.db
+```
+
+What happens:
+
+1. The file must be a database: otherwise it is refused.
+2. AlphaReign must not be running with that data folder: "AlphaReign is running with this data folder. Stop it first, then restore."
+3. The database of now is kept as `alphareign.db.before-restore` in the data folder. An earlier file of that name is overwritten.
+4. The backup is put in place as `alphareign.db`, and the program prints "Restored" with the file and stops.
+5. Start AlphaReign as usual. A backup from an older version is updated at that start.
+
+In Docker, stop the container and run the image once with the same two folders. The backups are under `/data/backups` in the container:
+
+```bash
+docker stop alphareign
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v ~/alphareign/data:/data -v ~/alphareign/media:/media \
+  alphareign --restore /data/backups/alphareign-2026-11-27-090052.db
+docker start alphareign
+```
+
+A restore brings back the catalogue as it was. Files that arrived or were deleted since then do not match it any more. AlphaReign notices files that are gone within the hour and marks them. Press **Find files** on a library to take in files that arrived since. See [Bring in what you have](/docs/import/).
+
+To undo a restore, restore `alphareign.db.before-restore` in the same way.
+
+## Updates and the database
+
+A new version can change the database. That happens by itself at the first start of the new version.
+
+- Before anything is changed, the old database is copied to `alphareign.vN.bak` in the data folder, where N is the number of the old database version.
+- Each step is all or nothing. A step that would leave the database broken is not applied.
+- AlphaReign never deletes these `.bak` copies. Remove old ones yourself when you are sure you will not go back.
+
+### Updating
+
+- **A program you downloaded:** stop AlphaReign, put the new program file in place of the old one, start it.
+- **Docker:** remove the container and start it again from the new image with the same two folders. With Compose: `docker compose up -d --build`, or pull the new image and `docker compose up -d`.
+
+See [Installation](/docs/installation/) for the commands.
+
+### Going back to an older version
+
+An older version refuses to open a database that a newer one changed: "the database is at schema version N, but this build only knows version M; use a newer AlphaReign". To go back:
+
+1. Stop AlphaReign.
+2. Put the older program in place.
+3. Restore the copy from before the update with the older program:
+
+   ```bash
+   alphareign --restore /path/to/data/alphareign.v39.bak
+   ```
+
+4. Start AlphaReign.
+
+What happened after the update is not in that copy.
+
+## Moving to another machine
+
+Everything is in the two folders, and paths inside them are stored relative to them. So a move is a copy.
+
+1. Stop AlphaReign on the old machine. Wait until it has stopped, so the database is whole.
+2. Copy the data folder to the new machine. `cache/` and `logs/` can be left out.
+3. Copy the media folder, or connect the disk that holds it. To finish downloads and keep torrents seeding, bring `downloads/` along. If you leave it out, unfinished downloads are lost and torrents stop seeding.
+4. Copy `alphareign.yaml` if you have one.
+5. On the new machine, start AlphaReign with the two folders: put them beside the program as `data` and `media`, give `--data-dir` and `--media-dir`, or mount them at `/data` and `/media` in Docker.
+6. If the media folder was set in the app (**Top folder for media**) and its path is another one now, give the new path at start with `--media-dir` or `AR_MEDIA_DIR`, or change the setting under **Settings, General**.
+7. Check **Settings, Connections**: the addresses of Plex and Jellyfin, and the address they call for the webhook, may be other ones from the new machine.
+
+The files must belong to the user AlphaReign runs as on the new machine. In Docker that is the user of `--user`. See [Troubleshooting](/docs/troubleshooting/).
+
+Never run two AlphaReign programs on one data folder. The lock file stops that on a normal disk. On some network shares a lock is not possible, and AlphaReign only warns.
+
+## Logs
+
+AlphaReign writes its log to two places with the same content: the terminal it runs in (in Docker: `docker logs alphareign`) and a file in `logs/` of the data folder.
+
+- There is one file for each day, named `alphareign.YYYY-MM-DD.log`.
+- The newest 14 files are kept.
+- The level is `info` by default. Set it at start with `--log-level`, `AR_LOG_LEVEL` or `log_level` in `alphareign.yaml`: `error`, `warn`, `info`, `debug` or `trace`. It is not a setting in the app, so a change needs a restart.
+
+Other housekeeping, each hour: sign-ins that ran out are removed, and finished background jobs older than **Keep finished jobs (days)** (`jobs.history_days`, default 7, under **Settings, General**, card **System**, advanced) are removed.

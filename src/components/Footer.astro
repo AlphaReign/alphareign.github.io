@@ -1,0 +1,45 @@
+---
+import Logo from './Logo.astro'
+import { GITHUB } from '../nav'
+
+interface Props {
+  wide?: boolean
+}
+const { wide = false } = Astro.props
+const columns = [
+  { label: 'Get started', links: [['Installation', '/docs/installation/'], ['Quick start', '/docs/quick-start/'], ['How it works', '/docs/how-it-works/']] },
+  { label: 'Set it up', links: [['Libraries', '/docs/libraries/'], ['Indexers', '/docs/indexers/'], ['Plex and Jellyfin', '/docs/media-servers/'], ['Bring in what you have', '/docs/import/']] },
+  { label: 'Reference', links: [['Config file', '/docs/configuration/'], ['Environment variables', '/docs/environment/'], ['API', '/docs/api/'], ['Troubleshooting', '/docs/troubleshooting/']] },
+  { label: 'Project', links: [['GitHub', GITHUB], ['Releases', `${GITHUB}/releases`], ['Issues', `${GITHUB}/issues`], ['Licence: GPL-3.0', `${GITHUB}/blob/main/LICENSE`]] },
+]
+---
+
+<footer class="mt-24 border-t">
+  <div class:list={['mx-auto grid gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]', wide ? 'max-w-[92rem]' : 'max-w-6xl']}>
+    <div>
+      <a href="/" class="flex items-center gap-2.5 font-semibold tracking-tight"><Logo class="size-7" /> AlphaReign</a>
+      <p class="mt-3 max-w-xs text-sm text-muted-foreground">Your whole media stack, in one app. Free and open source.</p>
+    </div>
+    {
+      columns.map((column) => (
+        <div>
+          <h2 class="text-sm font-medium">{column.label}</h2>
+          <ul class="mt-3 grid gap-2 text-sm text-muted-foreground">
+            {column.links.map(([label, link]) => (
+              <li>
+                <a href={link} class="transition hover:text-foreground">
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+  <div class="border-t">
+    <p class:list={['mx-auto px-4 py-5 text-xs text-muted-foreground sm:px-6', wide ? 'max-w-[92rem]' : 'max-w-6xl']}>
+      AlphaReign is not tied to Plex, Jellyfin, TMDB, MusicBrainz, AniDB or OpenSubtitles. Titles and pictures in the screenshots come from TMDB. You answer for what you download with it.
+    </p>
+  </div>
+</footer>

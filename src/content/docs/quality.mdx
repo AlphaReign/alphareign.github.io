@@ -1,0 +1,173 @@
+---
+title: Quality and releases
+description: The four quality levels, how AlphaReign chooses a release, and the preferences, profiles and custom formats that steer it.
+---
+import Shot from '../../components/Shot.astro'
+
+Each library has a quality. When a title is wanted, AlphaReign asks the indexers, judges every release it finds, and takes the best one that is allowed. This page says what is allowed and what "best" means.
+
+## The four quality levels
+
+Choose a level on the library row under **Settings, Libraries**. Each level prefers its own resolution and takes the next one down when that is all there is.
+
+| Level | Accepts, best first | Upgrades |
+| --- | --- | --- |
+| **Any** | Bluray-1080p, WEB-1080p, HDTV-1080p, Bluray-720p, WEB-720p, HDTV-720p, Bluray-2160p, WEB-2160p, HDTV-2160p, Remux-1080p, Remux-2160p, Bluray-480p, WEB-480p, DVD, SDTV | Off |
+| **4K** | Bluray-2160p, WEB-2160p, HDTV-2160p, Remux-2160p, Bluray-1080p, WEB-1080p, HDTV-1080p | On, until HDTV-2160p |
+| **1080p** | Bluray-1080p, WEB-1080p, HDTV-1080p, Remux-1080p, Bluray-720p, WEB-720p, HDTV-720p | On, until HDTV-1080p |
+| **720p** | Bluray-720p, WEB-720p, HDTV-720p, Bluray-480p, WEB-480p, DVD, SDTV | On, until HDTV-720p |
+
+- **Any** takes a good 1080p copy first. The large 4K and remux copies come after the 720p ones, and the low resolutions last.
+- WEB-DL and WEBRip both count as WEB.
+- No level accepts CAM, Raw-HD, BR-DISK or a quality that cannot be read. Screeners and telesyncs count as CAM.
+- A release whose quality is not in the list is not taken.
+
+Music has no quality level. Lossless (FLAC) goes first, then MP3 320 or V0, then a name with no format, then other MP3, AAC, OGG and Opus.
+
+## How a release is chosen
+
+The best allowed release that was not tried before is taken. Each step below outweighs everything under it together.
+
+1. **An unasked pack goes last.** A season pack that was not asked for stays below every release of the single episode.
+2. **Preference.** A pack when the whole season is wanted, then the same group as the season's earlier episodes, then the first entry of the preferred list, then the second, and so on.
+3. **Quality.** The place in the level's list.
+4. **Indexer.** Usenet before every torrent, always. Within one kind, the library's order of indexers.
+5. **Small things.** A proper or repack, a freeleech torrent and more seeders count for the release. A file that is very large for its running time counts against it.
+
+At equal standing the newest release wins. Note the order: a preferred release is taken before a better quality.
+
+## Preferences
+
+A library has three lists in its **Preferences** panel. A title has the same three lists under **Settings for this title**, for an admin. The title's list comes before the library's.
+
+| List | What it does | Most entries |
+| --- | --- | --- |
+| **Preferred** | Release groups, words or languages, the best first. The release that matches the highest entry is taken. The order matters. | 12 for a library, 8 for a title |
+| **Must have** | A release without every entry is not taken. AlphaReign goes on looking until one comes out. | 8 |
+| **Must not have** | A release with any entry is not taken. | 8 |
+
+An entry has at most 120 characters. The **Dubbed** button adds the entry `Dub | Dubbed | Dual Audio | Multi Audio`.
+
+### How an entry is matched
+
+- Write an entry as it stands in release names, such as `SubsPlease` or `Dual Audio`.
+- Put `|` between names that mean the same to you, as in `a | b`. One of them is enough.
+- Case does not matter, and dots, dashes and brackets count as spaces. `Dual Audio` is found in `Dual-Audio` and in `[Dual.Audio]`.
+- Only whole words match. `Sub` is not found in `[SubsPlease]`, and `Multi Audio` is not found in `MultiAudio`.
+
+### Same release group for a season
+
+**Keep a season with one release group** is a switch for series and anime libraries. It is on for a new anime library and off for a series library. Later episodes are taken from the group the season started with, before anything in the preferred list. An episode that had to come from another group is replaced when that group's release comes out.
+
+### Indexers in order
+
+With **Show advanced**, the **Preferences** panel has an **Indexers** list: the indexers this library likes best, the best first. Among releases that are otherwise equal, the one from the highest indexer is taken. Usenet still comes before a torrent. The first 7 are told apart. **Search only these indexers** leaves the other indexers out for titles in this library.
+
+> **Note:** Release preferences and requirements are covered by automated tests only. They have not been run against a real indexer yet.
+
+## Upgrades, propers and repacks
+
+Every six hours AlphaReign looks for a better release for a few kept files: up to 10 that are below the point where their level stops upgrading, and up to 5 episodes that came from another group than their season started with.
+
+- Only kept files are upgraded. Files in just-in-time libraries never are, and **Any** never upgrades.
+- The new release must be of a better quality than the file. It is refused when it matches less of the preferred list than the file does.
+- The old file stays until the new one is in the library.
+- A proper or repack only wins among releases found in one search. A proper of the same quality as the file on disk is not fetched as an upgrade.
+
+## Season packs
+
+- A pack that holds the wanted episode is allowed, but is taken only when no release of the single episode is allowed.
+- A pack is preferred when at least three episodes of the season are waiting, and the library works a season at a time or the title keeps its files.
+- One pack serves several episodes. The others show "It comes with a release that is already downloading for another episode."
+- The size limit for one episode does not apply to a pack.
+
+## Size limits and days to wait
+
+These three are under **Settings, Quality**, with **Show advanced**. A library can have its own number in its **Preferences**.
+
+| Setting | Key | Default | Range |
+| --- | --- | --- | --- |
+| **Days after a movie comes out before it is searched for** | `movies.search_after_days` | 0 | 0 to 365 |
+| **Largest movie (GB)** | `releases.max_movie_gb` | 0, no limit | 0 to 1000 |
+| **Largest episode (GB)** | `releases.max_episode_gb` | 0, no limit | 0 to 1000 |
+
+A movie that has not come out yet is not searched for. A movie under 50 MB, an episode under 15 MB and an album under 5 MB are too small to be real and are not taken.
+
+## Why a release was not taken
+
+An admin sees every release found for a movie or episode on its title page, the best first. A release that is not allowed shows **Not taken** with the first reason that applies. N stands for a number.
+
+| Reason | When |
+| --- | --- |
+| "The release name could not be read" | The name gives no title. |
+| "The name “…” is a different title" or "a different series" | The name reads as something else. |
+| "The year N does not match N" | A difference of one year is accepted. |
+| "It is season N, not season N", "It is not episode N" | The wrong episode. |
+| "It has burned-in subtitles" | The name has HC, KORSUB or hardsub. |
+| "It is a 3D release" | Movies only. |
+| "Bluray-2160p is not in the quality profile" | The library's quality does not accept it. |
+| "At N MB it is too small to be the movie" | Also for an episode or an album. |
+| "It is on the blocklist after an earlier failure" | See [Blocklist](#blocklist). |
+| "The indexer says it needs a password" | Usenet. |
+| "It has no seeders", "It has N seeders and this indexer needs N" | Torrents. |
+| "It does not have “…”, which is required" | A **Must have** entry. |
+| "It has “…”, which is not wanted" | A **Must not have** entry. |
+| "It is N GB and the limit is N GB" | The size limit. |
+| "Its custom format score N is below the profile's minimum N" | See custom formats below. |
+| "It failed to download: …", "It was removed by hand" | Set after a failure or a removal. |
+
+## Pick a release by hand
+
+1. Open the title. For a movie use the card **Manage the file**. For an episode press the list icon on its row.
+2. Press **Search and let me choose**. The indexers are asked and nothing is taken.
+3. Press **Download** beside a release, or **Replace** when a file is on disk.
+
+A release you choose is downloaded whatever its reason says, also one on the blocklist. It is refused only while a download for the item is running, or while the file is watched and about to be removed.
+
+## Blocklist
+
+A release goes on the blocklist when its download fails, when an admin removes a file with **Delete and search again**, or when a reported problem is answered by replacing the file. It is then never taken again, for any title. Entries do not expire.
+
+The list is under **Activity**, tab **Downloads**, and shows only when it has entries. **Allow again** takes a release off it. See [Activity](/docs/activity/).
+
+## Advanced: profiles and custom formats
+
+Press **Show advanced** at the top of Settings. The **Quality** tab then shows three more cards.
+
+<Shot name="settings-quality" alt="The Quality tab of Settings with quality profiles, custom formats and the name tester" caption="Settings, Quality, with Show advanced on" />
+
+### Quality profiles
+
+The four levels are profiles. **Add a quality profile** makes your own, which you can then choose on a library.
+
+| Field | What it does |
+| --- | --- |
+| **Name** | 1 to 64 characters, not used by another profile. |
+| **Allowed qualities, best first** | Tick at least one of the 19 qualities. CAM, BR-DISK, Raw-HD and Unknown are best left off. |
+| **Replace a kept file when a better quality appears** | Off by default. |
+| **Stop upgrading at** | The best quality in the profile, or one you choose. |
+| **Custom format scores** | One number for each format, -100000 to 100000, and **Lowest score a release may have**. |
+
+A profile that a library uses cannot be removed.
+
+> **Note:** A profile saved here lists its qualities in the fixed order of the form. The built-in levels can be opened and saved too. Saving **Any** would lose its own order, so leave it as it is.
+
+### Custom formats
+
+A custom format is a named set of conditions on a release. Give it a score in a profile to prefer or avoid it.
+
+| Condition | Value |
+| --- | --- |
+| **Release name matches** | A regular expression, such as `\bx265\b\|hevc`. Case is ignored. |
+| **Release group matches** | A regular expression on the group. |
+| **Source is** | `remux`, `bluray`, `web`, `hdtv`, `dvd` or `cam`. |
+| **Resolution is** | `2160p`, `1080p`, `720p` or `480p`. |
+| **Size is between** | Smallest and largest, in GB. |
+
+Each condition can be ticked **Must hold** and **Not**. A release matches when every **Must hold** condition holds and, if there are others, at least one of them does.
+
+A release's score is the sum for every format it matches. A release below **Lowest score a release may have** is not taken. Otherwise the score decides only between releases that are equal in preference, quality and indexer.
+
+### Try a release name
+
+Type a name in **Try a release name** and press **Read it**. AlphaReign shows the quality, the title, the season and episode, the release group and the custom formats that match. The size is not asked for, so a size condition is tried with size 0.

@@ -1,0 +1,99 @@
+---
+// Search over the documentation. The index is made by Pagefind when the site is built, so
+// search answers in the built site, not in `npm run dev`.
+---
+
+<button type="button" data-search-open class="btn btn-outline h-9 gap-2 px-2.5 text-muted-foreground sm:w-52 sm:justify-start" aria-label="Search the documentation">
+  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+    ><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg
+  >
+  <span class="hidden text-sm sm:inline">Search the docs</span>
+  <kbd class="ml-auto hidden rounded border px-1.5 font-mono text-[0.7rem] sm:inline">/</kbd>
+</button>
+
+<dialog data-search class="m-0 mx-auto mt-[12vh] w-[min(40rem,92vw)] rounded-xl border bg-popover p-0 text-popover-foreground shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm">
+  <form method="dialog" class="flex items-center gap-2 border-b px-4">
+    <svg class="size-4 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+      ><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg
+    >
+    <input data-search-input type="search" placeholder="Search the docs…" autocomplete="off" class="h-12 flex-1 bg-transparent text-sm outline-none" aria-label="Search the documentation" />
+    <button class="rounded border px-1.5 font-mono text-[0.7rem] text-muted-foreground">Esc</button>
+  </form>
+  <div data-search-results class="max-h-[55vh] overflow-y-auto p-2 text-sm" aria-live="polite">
+    <p class="px-3 py-6 text-center text-muted-foreground">Type to search the documentation.</p>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!
+  const input = document.querySelector<HTMLInputElement>('[data-search-input]')!
+  const results = document.querySelector<HTMLElement>('[data-search-results]')!
+  let pagefind: any
+  const message = (text: string) => {
+    results.innerHTML = ''
+    const p = document.createElement('p')
+    p.className = 'px-3 py-6 text-center text-muted-foreground'
+    p.textContent = text
+    results.append(p)
+  }
+  async function open() {
+    dialog.showModal()
+    input.select()
+    if (pagefind) return
+    try {
+      const path = '/pagefind/pagefind.js'
+      pagefind = await import(/* @vite-ignore */ path)
+      await pagefind.init()
+    } catch {
+      pagefind = null
+      message('Search works in the built site. Run npm run build, then npm run preview.')
+    }
+  }
+  document.querySelector('[data-search-open]')!.addEventListener('click', open)
+  document.addEventListener('keydown', (event) => {
+    const typing = event.target instanceof HTMLElement && (event.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName))
+    if ((event.key === '/' && !typing) || (event.key === 'k' && (event.metaKey || event.ctrlKey))) {
+      event.preventDefault()
+      open()
+    }
+  })
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close()
+  })
+  let turn = 0
+  input.addEventListener('input', async () => {
+    const mine = ++turn
+    const words = input.value.trim()
+    if (!pagefind) return
+    if (!words) return message('Type to search the documentation.')
+    const found = await pagefind.debouncedSearch(words, {}, 150)
+    if (!found || mine !== turn) return
+    const pages = await Promise.all(found.results.slice(0, 8).map((result: any) => result.data()))
+    if (mine !== turn) return
+    if (!pages.length) return message(`Nothing found for “${words}”.`)
+    results.innerHTML = ''
+    for (const page of pages) {
+      const hits = (page.sub_results?.length ? page.sub_results : [page]).slice(0, 3)
+      for (const hit of hits) {
+        const link = document.createElement('a')
+        link.href = hit.url
+        link.className = 'block rounded-lg px-3 py-2.5 hover:bg-accent focus:bg-accent focus:outline-none'
+        const title = document.createElement('div')
+        title.className = 'font-medium'
+        title.textContent = hit.title && hit.title !== page.meta.title ? `${page.meta.title} › ${hit.title}` : page.meta.title
+        const excerpt = document.createElement('div')
+        excerpt.className = 'mt-0.5 line-clamp-2 text-muted-foreground [&_mark]:rounded [&_mark]:bg-transparent [&_mark]:font-medium [&_mark]:text-foreground [&_mark]:underline'
+        // Pagefind escapes the page text and adds only <mark> tags.
+        excerpt.innerHTML = hit.excerpt
+        link.append(title, excerpt)
+        results.append(link)
+      }
+    }
+  })
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      results.querySelector<HTMLAnchorElement>('a')?.click()
+    }
+  })
+</script>

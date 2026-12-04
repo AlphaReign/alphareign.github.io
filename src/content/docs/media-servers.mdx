@@ -1,0 +1,142 @@
+---
+title: Plex and Jellyfin
+description: Connect Plex or Jellyfin so AlphaReign can start rescans, read what was watched and let people sign in.
+---
+import Shot from '../../components/Shot.astro'
+
+AlphaReign does not play anything. You watch in Plex or Jellyfin. Connect the server and AlphaReign will:
+
+- tell it to rescan when a file arrives or goes;
+- read from it what each person has watched, which [just-in-time](/docs/just-in-time/) needs;
+- show **Play on Plex** and **Play on Jellyfin** buttons on title pages;
+- let people sign in with the account they already have.
+
+Media servers are under **Settings, Connections**, in the **Media servers** card. Only Plex and Jellyfin are supported.
+
+<Shot name="settings-connections" alt="The Connections tab of Settings with the Media servers card" caption="Settings, Connections" />
+
+## Point the server at the right folders
+
+In Plex or Jellyfin, each library must read the same folder as the AlphaReign library it shows.
+
+```
+/path/to/media/
+  Movies/      add this to Plex or Jellyfin as a movie library
+  Series/      add this as a series library
+  downloads/   never add this
+```
+
+> **Warning:** Do not add the `downloads` folder to Plex or Jellyfin. It holds unfinished downloads and the copies that torrents seed from.
+
+The server may see the folder under another name, such as another mount or a path in a container. There is no path setting to fill in: scans and watched marks go by the library, not by file paths.
+
+## Add Plex
+
+1. Press **Add a media server**. **Kind** is **Plex**.
+2. Press **Sign in with Plex**. The plex.tv page opens in a new tab. AlphaReign never sees your Plex password.
+3. Approve the sign-in on that page. An approved sign-in can be used for 15 minutes.
+4. The servers of the account are listed. Press **Add** beside yours.
+
+AlphaReign tries the addresses of the server, those on your own network first, and keeps the first that answers. It keeps the token of the server only, not that of your account.
+
+Sign in with the account that owns the server. A server that is only shared with you shows **Shared with you** and cannot be added.
+
+**Type an address and token instead** opens a form for **Address** (such as `http://192.168.1.10:32400`), **Plex token** and **Name**. Use the token of the server owner.
+
+## Add Jellyfin
+
+1. In Jellyfin, create an API key under **Dashboard, API Keys**.
+2. In AlphaReign press **Add a media server** and set **Kind** to **Jellyfin**.
+3. Fill in **Address**, such as `http://192.168.1.10:8096`, and **Jellyfin API key**.
+4. Press **Test**. It shows the server's name and version, and how many libraries and users it has. An empty **Name** is filled in from the server.
+5. Press **Save**. A server that does not answer is not saved.
+
+| Field | Rule |
+| --- | --- |
+| **Address** | Starts with `http://` or `https://`. |
+| **Name** | 1 to 64 characters. Two servers of one kind cannot share a name. |
+
+> **Note:** The name, address and token of a saved server cannot be changed. Remove the server and add it again. The bin removes it at once, without a question.
+
+## Tie the libraries and your account
+
+A saved server opens a panel. Until you fill it in, AlphaReign cannot tell what you watched there.
+
+1. Under **Your account on this server**, choose your account. On Plex the choice is **Server owner**. On Jellyfin every user of the server is listed.
+2. For each AlphaReign library, choose which library of the server shows it, or **Not shown on this server**.
+
+Each change is saved at once. Only server libraries of a fitting kind are offered: movies for a movie library, shows for a series or anime library, music for a music library. One account on a server can belong to one AlphaReign user only.
+
+In the first-run guide the media servers come before the libraries are made. Go back a step, or tie the libraries in Settings afterwards.
+
+## Rescans
+
+When a file is imported, deleted, moved or found in a folder, AlphaReign tells every server that is tied to that library to rescan.
+
+| Server | What is scanned |
+| --- | --- |
+| Plex | Only the library that changed. |
+| Jellyfin | All its libraries, in one call. |
+
+When a server cannot be reached, its row shows the error and Home shows a warning.
+
+## How watched marks arrive
+
+AlphaReign asks each server once a minute which movies and episodes each linked account has played. A server with no tied library or no linked account is skipped.
+
+- A title is matched by its ids, never by its name.
+- Only titles that have a file now are looked at.
+- When the server no longer shows something as played, the mark is taken back in AlphaReign.
+- Watching on any connected server counts. Music is not read.
+
+**Check what was watched now** in the card reads the marks of every server right away.
+
+### Be told at once with a webhook
+
+The card shows an address under **Know at once what was watched**, with a **Copy** button. It looks like this:
+
+```
+http://your-alphareign:8282/api/v1/webhooks/played/<token>
+```
+
+| Server | Where to add it |
+| --- | --- |
+| Plex | **Settings, Webhooks**. This needs Plex Pass. |
+| Jellyfin | The Webhook plugin. |
+
+If the server reaches AlphaReign under another name than your browser does, change the first part of the address.
+
+AlphaReign does not read what the server sends. Any call to the address makes it read the played marks right away, in place of waiting for the next minute. The token at the end is the secret: a call with a wrong token is refused. The token cannot be replaced.
+
+## Several servers
+
+You can add any number of servers, Plex and Jellyfin together. Each AlphaReign library can be tied to one library on each server. All tied servers are told to rescan, and a watch on any of them counts. The switch **Use** turns a server off without removing it.
+
+## Play links
+
+A title page shows **Play on Plex** or **Play on Jellyfin** for each server that is tied to the title's library and has the title.
+
+- The Plex link opens Plex's own web app at app.plex.tv, so it works at home and away.
+- The Jellyfin link uses the address you saved for the server. That address must be reachable from the browser of the person who presses it.
+
+## Sign-in and linked accounts
+
+With **People may sign in with Plex or Jellyfin** on (**Settings, General**, on by default), the sign-in page has a button for each server. Anyone with an account on one of your servers can sign in and gets a user account in AlphaReign. Their media server account is linked, so their own watching counts for their own requests.
+
+A person who signs in with an AlphaReign user name links their accounts under **My settings**, **Your media server accounts**: **Link with Plex** or **Link with Jellyfin**.
+
+See [Users](/docs/users/) for accounts and roles, and [Your account](/docs/account/) for linking.
+
+> **Note:** Sign-in by a second household member is covered by automated tests only. The forms in Settings still say that other Plex users come in a later phase.
+
+## What just-in-time needs
+
+Just-in-time removes a file after its requester watched it. For that AlphaReign needs, for each person:
+
+1. A server that is in use.
+2. The AlphaReign library tied to a library on that server.
+3. The person's account on that server linked to their AlphaReign account.
+
+Without a server, Home warns: "Just-in-time is on but no media server is connected, so AlphaReign cannot know what was watched." You can still mark things as watched by hand on the title page.
+
+Files that Plex or Jellyfin already have can be brought in under **Settings, Import**: see [Import](/docs/import/). The servers can also be listed in `alphareign.yaml`: see [Configuration](/docs/configuration/).

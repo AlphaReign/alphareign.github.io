@@ -1,0 +1,122 @@
+---
+title: Library and titles
+description: The Library page, and everything on the page of a movie, a series or an artist.
+---
+import Shot from '../../components/Shot.astro'
+
+**Library** shows every title in the catalogue, on disk or not. Each title has a page of its own.
+
+## The Library page
+
+<Shot name="library" alt="The Library page, split by library, with filters at the top" caption="Library, split by library." />
+
+| Control | What it does |
+| --- | --- |
+| **All**, **On disk**, **Not on disk** | Filters by files. A series counts as on disk when at least one episode is. |
+| **Find in the library…** | Filters by name as you type. |
+| **All libraries**, then one button for each library | Shows one library. The number is how many titles it has. |
+| **By library**, **Together** | One section for each library, or one grid. Remembered in this browser. |
+
+Each poster has the state badge of the title. A series also shows how many episodes are on disk. The states are explained in [How it works](/docs/how-it-works/#the-states-of-an-item).
+
+## The page of a title
+
+<Shot name="title-series" alt="The page of a series, with its state, request buttons and episodes" caption="A series in a just-in-time library." />
+
+At the top: the poster, name, year, length and status, and a badge **Just-in-time** or **Keep** that says what happens to this title's files.
+
+The box under it has the state, one sentence about it, and the buttons:
+
+| Button | What it does | Who |
+| --- | --- | --- |
+| **Request**, **Request series**, **Request again**, **Add my request** | Asks for the title. **Add my request** is for a file that is there already: it makes you one of its requesters. | Everyone |
+| **Cancel my request** | Stops your request. Files on disk stay. | Everyone |
+| The eye (movies in just-in-time) | **Mark as watched** or **Mark as not watched**, for watching AlphaReign could not see. It counts exactly like Plex or Jellyfin reporting it. | Everyone |
+| **Report a problem** | See below. | Everyone |
+| **Play on Plex**, **Play on Jellyfin** | Opens the title in that server. Shown once the server has the file. | Everyone |
+| **Save for later** | Keeps the title on your own list. | Everyone |
+| **Remove from library** | Removes the title, its files, requests and history. | Admins |
+
+Under the buttons you see who requested it. In a just-in-time library the file is removed after the **first requester** has watched it.
+
+Below that: the overview, genres, **Trailer**, **IMDb**, the collection a movie is part of, where it streams, and at the foot of the page **Cast**, **Made by** and **More like this**.
+
+## Episodes
+
+The **Episodes** card of a series lists the seasons. Each opens to its episodes; **Specials** come last. A season row shows how many episodes are watched and on disk.
+
+| Control | What it does | Who |
+| --- | --- | --- |
+| **Mark all as watched**, **Mark none as watched** | For the whole series or one season. Watched episodes are not fetched: AlphaReign goes on from the first one you have not seen. | Everyone |
+| The eye on an episode | Marks that episode as watched by you. | Everyone |
+| The flag on an episode | Reports a problem with its file. | Everyone |
+| **Search … missing** | Searches now for every aired episode that has no file. | Admins |
+| **Delete files** | Deletes the files of the series or the season from disk. | Admins |
+| The list icon on an episode | Opens **Delete, search or choose a release** for that episode. | Admins |
+
+Watched marks are personal. Marking episodes as watched is the way to start a series in the middle: mark what you have seen, and AlphaReign fetches from there.
+
+An episode that has something wrong shows the reason in red, for example "The indexers have no release for this title yet."
+
+> **Note:** TMDB lists some series, anime above all, as one long season while releases count several. The page then shows the seasons that releases use, with a note. Files are named by TMDB's numbering.
+
+## Albums
+
+The page of an artist has an **Albums** card: studio albums and EPs from MusicBrainz, each with a **Request** button, a button to request all that are not there, and the switch **Follow this artist**. Music is always kept. See [Music](/docs/music/).
+
+## Report a problem
+
+Anyone can report a file that is on disk: **Report a problem** on a movie, the flag on an episode. Choose what is wrong:
+
+- **The picture is bad or wrong**
+- **The sound is bad, missing or in the wrong language**
+- **The subtitles are missing or wrong**
+- **Something else**
+
+The report goes to the admin, on Home and Activity under **Reported problems**. The admin chooses **Replace the file** (the release is blocked and another one is fetched), **Find subtitles**, or **Close**. You get a message under the bell either way.
+
+An admin can let AlphaReign replace the file at once for picture and sound reports: **Replace a file when a problem is reported**, under **Settings, Users**.
+
+## Settings for this title
+
+**Settings for this title** opens a panel. An admin sees all of it. A user sees it on a series they requested, with the first and third part.
+
+### What your request fetches
+
+For a series you requested: **Every episode**, **Only new episodes** or **Chosen seasons**, and **Specials too**. Episodes you marked as watched are not fetched.
+
+### Library
+
+Moves the title to another library that holds its kind. A series can go between a series library and an anime library. Its files go to that library's folder, and from then on it follows that library's quality, preferences and choice to keep files.
+
+### Files
+
+- **As the library**, **Keep files** or **Just-in-time** (admins). **Keep files** keeps a loved series in full inside a just-in-time library.
+- **Keep ahead**: how many unwatched episodes are kept on disk for you, from 1 to 24, or **Library default**. Each requester has their own number.
+
+### Preferred, Must have, Must not have
+
+Three lists for this title only, which go before the lists of its library. They are explained in [Quality and releases](/docs/quality/).
+
+Beside the button, **Refresh** fetches the details again: new episodes or albums, dates and pictures.
+
+## Manage one file (admins)
+
+A movie has a card **Manage the file**. An episode has the same under its list icon.
+
+<Shot name="title-movie" alt="The page of a movie with the card Manage the file and a list of releases" caption="A movie, with Manage the file." />
+
+| Button | What it does |
+| --- | --- |
+| **Find subtitles** | Looks for subtitles for this file now. |
+| **Wrong subtitles** | Deletes the subtitles AlphaReign fetched, never takes those again, and looks for others. |
+| **Delete and search again** | Deletes the file, blocks its release, and searches for another one. |
+| **Delete file** | Deletes the file. Nothing is searched for. |
+| **Search and take the best** | Searches now and takes the best release. |
+| **Search and let me choose** | Asks the indexers and lists what they have. |
+
+The list shows each release with its quality, size, indexer, whether it is Usenet or a torrent, the preferred entries it matches and its score. A release the rules do not allow shows **Not taken:** and the reason. You can still press **Download** on it: a release picked by hand always downloads. When a file is on disk the button reads **Replace**.
+
+## Files
+
+The **Files** card lists each file of the title: its path inside the library, quality, size, release group and when it was added. Files that were removed stay in the list, struck through.

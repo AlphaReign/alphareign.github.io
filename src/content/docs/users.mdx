@@ -1,0 +1,157 @@
+---
+title: Users and sign-in
+description: Admins and users, accounts, request limits, sign-in with Plex or Jellyfin, passwords and the API key.
+---
+import Shot from '../../components/Shot.astro'
+
+Each person in the household has an account. You make it under **Settings, Users**, or it is made the first time the person signs in with their Plex or Jellyfin account. Accounts matter for just-in-time: a file is removed after the person who asked for it has watched it.
+
+<Shot name="settings-users" alt="The Users tab of Settings with the list of accounts and the Requests card" caption="Settings, Users" />
+
+## Admin and user
+
+There are two roles. The server checks the role on every call, not only in the pages.
+
+| What | Admin | User |
+| --- | --- | --- |
+| Home, Discover, Library, Calendar, title pages | Yes | Yes |
+| Request a title, a collection or albums | Yes, starts at once, no limit | Yes, within the limit. May wait for an admin |
+| Cancel a request, change what it fetches and its keep-ahead | Any request | Their own |
+| Mark things as watched | Their own marks | Their own marks |
+| Save for later, report a problem, play links | Yes | Yes |
+| Follow an artist | Yes | Yes |
+| My settings: password, look, media server accounts, messages | Yes | Yes |
+| Add a title without requesting it | Yes | No |
+| Move a title, set it to keep or just-in-time, set its release preferences | Yes | No |
+| Search by hand, choose a release, delete files, remove a title | Yes | No |
+| Allow or turn down requests, answer problem reports | Yes | No |
+| **Activity**: downloads, missing, history, blocklist | Yes | No |
+| **Settings**: everything, with users, libraries, connections, import, backups | Yes | No |
+
+A user who opens **Settings** or **Activity** by its address is sent to Home.
+
+## Add a user
+
+1. Open **Settings, Users**.
+2. Press **Add a user**.
+3. Fill in **User name** (2 to 64 characters, not taken yet) and **Password** (10 characters or more).
+4. Choose the **Role**: **User: requests and watches** (the default) or **Admin: also changes settings**.
+5. Press **Add**.
+
+The list shows admins first. Each row shows the titles the person has in progress and their limit, when they last signed in, their linked media server accounts, and "signs in with a media server" when the account has no password.
+
+## Change, switch off, remove
+
+| Control on the row | What it does |
+| --- | --- |
+| **Role** drop-down | Makes the person a **User** or an **Admin**. Not on your own row |
+| **Change** | Sets a new password (empty keeps it) and **Titles in progress at most** for this person (empty: as everyone) |
+| Switch "may sign in" | Off switches the account off and signs it out everywhere. On lets it sign in again. Not on your own row |
+| Remove (bin) | Asks first. The person's requests end and their watched marks go. Files stay |
+
+Rules that protect the install:
+
+- There must always be one admin who can sign in. Taking the role from the last one, or switching it off, is refused: "This is the only admin. Make another admin first."
+- You cannot remove your own account.
+- Removing a user cancels their open requests. What only they asked for is no longer kept for them.
+
+## The limit of titles in progress
+
+**Active titles per user** (`requests.active_title_limit`, default 10, 1 to 1000) is in the **Requests** card under **Settings, Users**. It is how many titles a user may have in progress at once in just-in-time libraries.
+
+- It counts titles with an open request of that user that are just-in-time. Titles in a library that keeps its files, and titles set to **Keep files**, do not count.
+- With just-in-time switched off for the app, nothing counts.
+- Admins have no limit.
+- A number you set for one person under **Change** goes before the setting.
+- Over the limit the request is refused: "You have N titles in progress and the limit is N. Finish or cancel one first."
+- A request that waits for an admin (see below) is not held to the limit. The admin decides.
+
+A title stops counting when its request ends: a movie after it was watched and its file removed, a series when it has ended and every episode is watched, or when the person cancels the request.
+
+## Requests that wait for an admin
+
+Turn on **Requests wait for an admin** (`requests.need_approval`, default off) in the **Requests** card. Then a request by a user is saved and nothing is searched for or downloaded until an admin allows it. An admin's own requests start at once.
+
+- The admin sees the card **Requests that wait for you** on Home and on **Activity**, with **Allow** and **Turn down** for each request.
+- The user sees the card **Waiting for an admin** on Home, with **Take back**.
+- The user is told under the bell: "Your request for the title was allowed" or "was turned down". See [Notifications](/docs/notifications/).
+
+The third setting in the card, **Replace a file when a problem is reported** (`problems.auto_replace`, default off), is about problem reports: with it on, a report about the picture or the sound removes the file, blocks its release and fetches another one at once. Off, an admin decides for each report.
+
+> **Note:** Request approval and sign-in by a second household member are covered by automated tests. They have not been run with a real second account yet.
+
+## Sign-in with a Plex or Jellyfin account
+
+**People may sign in with Plex or Jellyfin** (`auth.media_server_sign_in`, default on) is under **Settings, General**, in the card **Security**. With it on, anyone who has an account on one of your media servers can sign in to AlphaReign with it. With it off, only accounts you make can sign in, and the buttons are not shown.
+
+The sign-in page then shows, under "Or use an account you already have", one button for each media server that is in use:
+
+- **Sign in with Plex**: opens the plex.tv page in a new tab. The person approves there, and AlphaReign signs them in. AlphaReign never sees the Plex password. The sign-in must be approved within 15 minutes.
+- **Sign in with Jellyfin**: asks for the Jellyfin user name and password and checks them at that Jellyfin server. The password is not kept.
+
+Which account the person gets:
+
+1. If that media server account is linked to an AlphaReign user already, that user is signed in.
+2. The owner of a Plex server is signed in as the admin who linked themself to that server under **Settings, Connections**.
+3. Otherwise a new account is made. Its role is always **User**. Its user name comes from the media server, with a number added when the name is taken. It has no password.
+
+The media server account is linked to the AlphaReign account at once, so the person's own watched marks count. A Plex account must have access to a Plex server that AlphaReign knows. Otherwise: "That account has no access to a media server AlphaReign knows. Ask the admin to share a library with you." A switched-off account is refused.
+
+A person who came in this way can set a password under **My settings**, in the card **Password**, by leaving the first field empty.
+
+## Linking media server accounts
+
+AlphaReign reads what a person has watched from their own account on Plex or Jellyfin. Without a link, AlphaReign cannot tell that the person watched something. For just-in-time that means: the file a person asked for stays on disk, and the next episodes are not fetched for them.
+
+- **An admin** links their own account under **Settings, Connections**, on the media server, with **Your account on this server**.
+- **Everyone** links their accounts under **My settings**, in the card **Your media server accounts**: **Link with Plex** (approve at plex.tv) or **Link with Jellyfin** (user name and password of Jellyfin). **Remove the link** takes it away.
+- A person who signs in with Plex or Jellyfin is linked by that.
+
+One media server account can belong to one AlphaReign user only: "That account is already linked to another AlphaReign user."
+
+With Plex, AlphaReign reads the viewing of the server's owner with the server's token, and the viewing of another Plex user with that person's own Plex sign-in. So each Plex user must sign in with Plex or link under **My settings** once.
+
+A person can also mark things as watched by hand on a title page. That counts the same as a mark from a media server. See [Just-in-time](/docs/just-in-time/) and [Media servers](/docs/media-servers/).
+
+## Passwords and how long a sign-in lasts
+
+- A password has at least 10 characters. A user name has 2 to 64 characters.
+- Passwords are stored as Argon2 hashes, not as text.
+- Each person changes their own password under **My settings**, in the card **Password**. An admin sets a new one for someone under **Settings, Users**, **Change**.
+- A wrong sign-in is answered after a short wait. There is no lock-out after a number of wrong tries, so do not put AlphaReign on the open internet without something in front of it.
+- **Stay signed in (days)** (`auth.session_days`, default 30, 1 to 365) is under **Settings, General**, in the card **Security**, with **Show advanced** on. The time counts from the moment of the sign-in and is not made longer by using the app. After it the person signs in again. A change applies to new sign-ins.
+- Signing out, switching an account off, and `--reset-password` end the sign-in.
+
+AlphaReign itself does not serve HTTPS. To reach it from outside your network, put a reverse proxy with HTTPS in front of it.
+
+## A lost password
+
+An admin can set a new password for anyone under **Settings, Users**. When no admin can sign in, use the program itself. Stop AlphaReign and start it once with the user name:
+
+```bash
+alphareign --reset-password admin
+```
+
+It prints a new password of 16 characters and stops. The person is signed out everywhere. Sign in with the new password and change it under **My settings**.
+
+In Docker, stop the container and run the image once with the same folders:
+
+```bash
+docker stop alphareign
+docker run --rm --user "$(id -u):$(id -g)" \
+  -v ~/alphareign/data:/data -v ~/alphareign/media:/media \
+  alphareign --reset-password admin
+docker start alphareign
+```
+
+With a name that does not exist, the program lists the user names there are.
+
+## The API key
+
+Scripts can call the API with a key in place of a sign-in. See [API](/docs/api/).
+
+1. Open **Settings, General** and press **Show advanced**.
+2. At **API key**, press **Create key**, or **Replace key** when one is set.
+3. Copy the key from the box. It is shown once only.
+
+The key is sent in the header `X-Api-Key`. A call with the key acts as an admin, so keep it as safe as an admin password. No key is set at first, and then the header is refused. Replacing the key makes the old one stop working.

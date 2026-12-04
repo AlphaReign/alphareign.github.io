@@ -1,0 +1,110 @@
+---
+title: Find and request
+description: Home, Discover, requesting a title, saving one for later, and what your requests do.
+---
+import Shot from '../../components/Shot.astro'
+
+Two pages do most of the daily work: **Discover**, where you find a title and ask for it, and **Home**, where you see what became of it.
+
+## Home
+
+<Shot name="home" alt="Home, with a shelf Ready to watch and a shelf Arriving" caption="Home shows your own requests." />
+
+Home is yours: it shows the titles you asked for, not everyone's.
+
+| Shelf | What is on it |
+| --- | --- |
+| **Ready to watch** | Your requests with something on disk. For a series: how many episodes are ready. |
+| **Arriving** | Your requests that are searching, downloading, or not out yet. |
+| **Unavailable** | Your requests for which nothing could be found. AlphaReign keeps trying. |
+| **Saved for later** | Titles you saved without requesting them. |
+| **New in the library** | Up to 12 titles, anybody's, that got a file in the last 30 days. |
+
+A poster opens the title's page. A new account sees "You have not requested anything yet", with a link to Discover.
+
+An admin also sees, on the same page: requests that wait to be allowed, reported problems, a checklist while the install is not ready, health warnings, and four **System** cards (free disk space, running time, version, database). These are described in [Activity and calendar](/docs/activity/) and [Troubleshooting](/docs/troubleshooting/).
+
+## Discover
+
+<Shot name="discover" alt="Discover with a search typed in and a grid of results" caption="Discover: search, or browse with nothing typed." />
+
+Open **Discover**, or press **Request a title** at the top of the side bar.
+
+1. Choose a kind: **Movies**, **Series**, **Anime** or **Music**.
+2. Type at least two characters in the search box. The search runs when you stop typing.
+
+The kind and the words are kept in the address, so a search can be shared as a link.
+
+### Browse without searching
+
+With nothing typed, Movies, Series and Anime show a list to browse:
+
+- **Trending this week**
+- **Popular**
+- **Coming soon** (movies) or **On the air now** (series and anime)
+- **Recommended for you**: made from the last titles of that kind you watched or requested. Titles that are in the catalogue or on your saved list are left out.
+- A **genre**. Choosing one adds an order: **Most popular first**, **Best rated first** or **Newest first**.
+
+More results load as you reach the end of the page.
+
+Movies, series and anime come from TMDB. A series counts as anime when its original language is Japanese and its genre is Animation. Music comes from MusicBrainz and has no list to browse: search for an artist.
+
+## Request a title
+
+Under each result:
+
+| Button | What it does |
+| --- | --- |
+| **Request** | Asks for the title. If it is not in the catalogue, it is added first. |
+| The arrow beside **Request** (series and anime) | **Every episode**, or **Only episodes that air from today**. |
+| The library drop-down | Shown when there are several libraries of that kind, such as Movies and Kids Movies. The default library is chosen for you. |
+| **Request again** | Shown when the file was removed after you watched it. |
+| **In progress** | Shown in place of Request when the title is already searching, downloading or on disk. It opens the title's page. |
+| **Add** (admins) | Puts the title in the catalogue without requesting it, and opens its settings. |
+| **Set up** (admins) | Opens the settings of a title that is in the catalogue already. |
+
+After **Request** you see "Requested" and the title appears on Home under **Arriving**. What happens next is described in [How it works](/docs/how-it-works/).
+
+A movie that is not out yet waits: AlphaReign starts looking on the day it comes out.
+
+### Music
+
+Music works by artist. **Show albums** adds the artist to the catalogue and opens their page. There you request albums one by one, request all that are not there, or turn on **Follow this artist** to get each new album by itself. See [Music](/docs/music/).
+
+### When a request must wait
+
+An admin can make the requests of household users wait. You then see "Asked for … An admin has to allow it." Home shows the request under **Waiting for an admin**, with a button **Take back**. You get a message under the bell when it is allowed or turned down. See [Users and sign-in](/docs/users/).
+
+### The limit on titles in progress
+
+A household user can have a number of titles in progress at once in just-in-time libraries: 10 unless the admin changed it. At the limit you see "You have … titles in progress and the limit is …. Finish or cancel one first." Titles in libraries that keep their files do not count, and admins have no limit.
+
+## The page of a title that is not in the catalogue
+
+A poster in Discover opens the title's page. For a title that is not in the catalogue this page shows the overview, genres, a **Trailer** link, an **IMDb** link, where it streams in your country, the cast, the people who made it and **More like this**. The same request buttons are here.
+
+A person under **Cast** or **Made by** opens a page with what they are known for. **Part of …** on a movie opens its collection, where one button requests every movie of the collection that is not there.
+
+## Save for later
+
+**Save for later** is on every title page for movies, series and anime. It keeps the title on your own list without requesting it: nothing is downloaded and no disk space is used. The list is the **Saved for later** row on Home. Press **Saved for later** to take a title off it.
+
+## Change or cancel a request
+
+On the title's page:
+
+- **Cancel my request** stops it. What nobody else asked for is no longer searched for, and a running download for it is stopped. Files that are on disk already stay.
+- **Settings for this title**, on a series you requested, has **What your request fetches**: **Every episode**, **Only new episodes** or **Chosen seasons**, and **Specials too**.
+- In a just-in-time library, the same place has **Keep ahead**: how many episodes you have not watched are kept on disk for you.
+
+See [Library and titles](/docs/library/) for the rest of the title page.
+
+## Messages
+
+The bell at the top right tells you when:
+
+- a title you asked for is ready to watch,
+- a request of yours was allowed or turned down,
+- a problem you reported was handled.
+
+The same messages can go to your phone: see [Your own settings](/docs/account/).
