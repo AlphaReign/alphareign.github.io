@@ -52,3 +52,5 @@ export const NAV: { label: string; items: { slug: string; label: string }[] }[] 
 export const FLAT = NAV.flatMap((group) => group.items.map((item) => ({ ...item, group: group.label })))
 export const href = (slug: string) => (slug ? `/docs/${slug}/` : '/docs/')
 export const GITHUB = 'https://github.com/AlphaReign/AlphaReign'
+/** Opens the feedback form of the server repository. */
+export const FEEDBACK = `${GITHUB}/issues/new?template=feedback.yml`

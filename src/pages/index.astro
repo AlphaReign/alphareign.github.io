@@ -5,7 +5,7 @@ import Icon from '../components/Icon.astro'
 import { COLOR_SCHEMES } from '../colors'
 import { GITHUB } from '../nav'
 
-const IMAGE = 'ghcr.io/alphareign/alphareign'
+const IMAGE = 'ghcr.io/alphareign/alphareign:edge'
 
 const replaced = [
   { name: 'Sonarr', does: 'Series' },
@@ -306,7 +306,7 @@ docker run -d --name alphareign \
 tar xzf ~/Downloads/alphareign-v0.1.0-linux-x86_64.tar.gz
 ./alphareign</pre>
           <p class="mt-3 text-sm text-muted-foreground">
-            Files for Linux, macOS and Windows, x86-64 and ARM, are on the <a href={`${GITHUB}/releases`} class="underline underline-offset-4 hover:text-foreground">releases page</a>. It makes <span class="font-mono">data/</span> and <span class="font-mono">media/</span> beside itself.
+            Files for Linux, macOS and Windows, x86-64 and ARM, will be on the <a href={`${GITHUB}/releases`} class="underline underline-offset-4 hover:text-foreground">releases page</a> with the first release. Until then, use Docker or <a href="/docs/installation/#build-from-source" class="underline underline-offset-4 hover:text-foreground">build it from source</a>.
           </p>
         </div>
       </div>

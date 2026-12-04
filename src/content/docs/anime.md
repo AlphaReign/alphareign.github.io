@@ -16,7 +16,7 @@ An anime library differs from a series library in four ways:
 - its files can be identified by AniDB;
 - it has its own settings.
 
-In **Discover**, the kind **Anime** lists TMDB series whose original language is Japanese and whose genre is Animation. A request from there goes to the default anime library. A series can also be moved between a series library and an anime library on its title page.
+In **Discover**, the kind **Anime** lists TMDB series whose original language is Japanese and whose genre is Animation. A request from there goes to the default anime library. A search there also looks at AniDB, for anime that TMDB does not have: see [Anime that only AniDB knows](#anime-that-only-anidb-knows). A series can also be moved between a series library and an anime library on its title page.
 
 ### Anime settings
 
@@ -105,31 +105,31 @@ AniDB knows anime files by their content. AlphaReign works out a hash of a file 
 - **Names.** AniDB's names for the anime are added to the series as other names and used in searches.
 - **Wrongly named releases.** When AniDB says a file is another episode than AlphaReign has it as, a problem report is made for the admin: "AniDB says the file is episode N, but AlphaReign has it as …. Look at it, and remove the file if it is the wrong episode." Specials are not compared.
 - **Files with names that say nothing.** When you press **Find files** on an anime library, files the names did not settle are identified by content and put on their episode, at most 25 for each look. See [Bring in what you have](/docs/import/).
+- **Anime that TMDB does not have.** Its details and episodes are read from AniDB. See [Anime that only AniDB knows](#anime-that-only-anidb-knows).
 - **MyList**, if you turn it on.
 
 Only files in anime libraries with **Ask AniDB about the files** on are asked about.
 
 ### Set it up
 
-AniDB wants each program that uses its UDP API to be registered as a client. You register your own.
+AniDB wants each program that uses its UDP API to be registered as a client. AlphaReign is registered as `alphareignserver`, and that name is filled in from the start, so you only need an account.
 
 1. Make an account at anidb.net if you have none.
-2. At AniDB, register a UDP client under **Software**, **Add new project**. Note the name you gave it and its version.
-3. In your AniDB profile settings, set a UDP API key. With it the session is encrypted.
-4. In AlphaReign, open **Settings, Anime** and press **Show advanced** at the top right. The client name shows only then.
-5. Fill in the card **AniDB**:
+2. In your AniDB profile settings, set a UDP API key. With it the session is encrypted.
+3. In AlphaReign, open **Settings, Anime**.
+4. Fill in the card **AniDB**:
 
    | Field | Key | What to give |
    | --- | --- | --- |
    | **AniDB user name** | `anidb.username` | Your account at anidb.net |
    | **AniDB password** | `anidb.password` | Kept in AlphaReign's database and sent only to AniDB |
    | **UDP API key** | `anidb.udp_api_key` | The key from your AniDB profile. Without it the session is not encrypted and the password is sent in the clear |
-   | **Client name** | `anidb.client` | The name of the UDP client you registered. AniDB refuses a client it does not know. Advanced |
-   | **Client version** | `anidb.client_version` | The version you gave the client at AniDB. Default 1. Advanced |
+   | **Client name** | `anidb.client` | `alphareignserver` from the start. Change it only when you registered a client of your own at AniDB under **Software**, **Add new project**. AniDB refuses a client it does not know. Advanced |
+   | **Client version** | `anidb.client_version` | The version of the client at AniDB. Default 1. Advanced |
    | **Add files to my AniDB MyList** | `anidb.mylist` | Off by default. See below |
 
-6. Turn on **Ask AniDB about anime files** (`anidb.enabled`).
-7. Press **Test the AniDB sign-in**.
+5. Turn on **Ask AniDB about anime files** (`anidb.enabled`).
+6. Press **Test the AniDB sign-in**.
 
 The test answers "Signed in to AniDB, with the session encrypted." or "Signed in to AniDB. Add your UDP API key to encrypt the session." The test is a button and does not run by itself, because AniDB wants few sign-ins.
 
@@ -167,7 +167,30 @@ With **Add files to my AniDB MyList** on:
 
 Up to 10 watched marks and 10 deleted marks are sent in each run.
 
+## Anime that only AniDB knows
+
+Most anime are at TMDB, and AlphaReign takes them from there. An anime that TMDB or TVDB does not have, often a new or a small one, is read from AniDB itself, so an anime library does not depend on the other sources.
+
+**How one comes in:**
+
+- **From Discover.** Search under **Anime**. Under the usual results, **On AniDB** lists what AniDB has under those words. Press **Request**, or as an admin **Add only**. See [Find and request](/docs/requesting/).
+- **From Shoko.** The import takes every anime Shoko knows by its AniDB id. See [Bring in what you have](/docs/import/).
+
+**What AlphaReign does with it:**
+
+1. It looks in a public list for the TVDB series the AniDB anime is part of. When TMDB has that series, it is added from TMDB as any series is, and the AniDB id is noted on it.
+2. Else it asks AniDB for the names, the year, the picture and each episode with its name, length and air date. The anime becomes a series with one season, numbered as AniDB numbers it.
+
+Things to know:
+
+- **AniDB must be set up**, as above. Without it such an anime is not added, and the message says so.
+- **It takes time.** AniDB answers one question every four seconds: about a minute for twelve episodes.
+- **It is kept up to date from AniDB**: once a day while it runs, once a month after it ended.
+- **Specials are left out**, and a movie at AniDB comes in as a series of one episode, because an anime library holds series.
+- **The search by name** uses a list of all names that AniDB gives out once a day. AlphaReign fetches it at most once a day and keeps it in the data folder.
+- The cast, the recommendations and the backdrop of the title page come from TMDB and are empty for such a series.
+
 ## What is not there
 
-- The AniDB HTTP API and pictures from AniDB are not used. Posters and episode names come from TMDB.
+- The AniDB HTTP API is not used.
 - AniDB does not choose releases. It tells what a file is after it arrived.

@@ -58,7 +58,7 @@ In Docker, run these in a container of their own with the same folders:
 
 ```sh
 docker run --rm -v ~/alphareign/data:/data -v ~/alphareign/media:/media \
-  ghcr.io/alphareign/alphareign --reset-password admin
+  ghcr.io/alphareign/alphareign:edge --reset-password admin
 ```
 
 See [Storage and backups](/docs/storage/) for restoring.

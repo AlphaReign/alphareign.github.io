@@ -17,7 +17,7 @@ docker run -d --name alphareign \
   -p 8282:8282 -p 6881:6881 -p 6881:6881/udp \
   -v ~/alphareign/data:/data \
   -v ~/alphareign/media:/media \
-  ghcr.io/alphareign/alphareign:latest
+  ghcr.io/alphareign/alphareign:edge
 ```
 
 | In the container | What it holds |
@@ -30,14 +30,14 @@ Things to know:
 - **Make both folders first.** They must belong to the user the container runs as. `--user "$(id -u):$(id -g)"` takes yours. Without `--user` the container runs as user 1000.
 - **Port 8282** is the web page. **Port 6881** (TCP and UDP) is only needed for torrents.
 - **Plex or Jellyfin must see the same files.** Mount at `/media` the folder that holds, or will hold, the library folders your media server reads. See [Plex and Jellyfin](/docs/media-servers/).
-- A version tag such as `:v0.1.0` can be used in place of `:latest`.
+- **`:edge` is the newest state of the code.** It is built again at every change to `main`. There is no release yet; the first one will add `:latest` and a tag for each version.
 
 ### Docker Compose
 
 ```yaml
 services:
   alphareign:
-    image: ghcr.io/alphareign/alphareign:latest
+    image: ghcr.io/alphareign/alphareign:edge
     restart: unless-stopped
     # The user that owns the two folders below on the host: `id -u` and `id -g`.
     user: "1000:1000"
@@ -82,11 +82,13 @@ cd AlphaReign
 docker build -t alphareign .
 ```
 
-Then use `alphareign` in place of `ghcr.io/alphareign/alphareign:latest` above.
+Then use `alphareign` in place of `ghcr.io/alphareign/alphareign:edge` above.
 
 ## A program you download
 
-Each release has a file for Linux, macOS and Windows, for x86-64 and ARM, on the [releases page](https://github.com/AlphaReign/AlphaReign/releases):
+> **Note:** There is no release yet, so there are no files to download. Until the first one, use Docker or [build from source](#build-from-source).
+
+Each release will have a file for Linux, macOS and Windows, for x86-64 and ARM, on the [releases page](https://github.com/AlphaReign/AlphaReign/releases):
 
 | System | File |
 | --- | --- |
@@ -173,7 +175,7 @@ For work on the code: `make build` makes a debug binary and `make dev-server` ru
 **Docker:** pull the new image, remove the container and start it again with the same two folders.
 
 ```sh
-docker pull ghcr.io/alphareign/alphareign:latest
+docker pull ghcr.io/alphareign/alphareign:edge
 docker rm -f alphareign
 # then the docker run command from above
 ```

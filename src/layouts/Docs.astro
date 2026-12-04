@@ -1,6 +1,6 @@
 ---
 import Base from './Base.astro'
-import { NAV, FLAT, href, GITHUB } from '../nav'
+import { NAV, FLAT, href, FEEDBACK } from '../nav'
 import type { MarkdownHeading } from 'astro'
 
 interface Props {
@@ -100,7 +100,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
         }
       </nav>
       <p class="mt-6 text-sm text-muted-foreground">
-        Something wrong or missing on this page? <a class="underline underline-offset-4 hover:text-foreground" href={`${GITHUB}/issues`}>Open an issue</a>.
+        Something wrong or missing on this page? <a class="underline underline-offset-4 hover:text-foreground" href={FEEDBACK}>Tell us</a>.
       </p>
     </div>
 

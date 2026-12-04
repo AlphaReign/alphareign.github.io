@@ -1,14 +1,14 @@
 ---
 title: Bring in what you have
-description: Import titles from Sonarr, Radarr and Shoko, and the files already on disk from Plex and Jellyfin.
+description: Import the titles that Sonarr, Radarr and Shoko keep, as requested, as watched or only added, and find the files that are already on disk.
 ---
 import Shot from '../../components/Shot.astro'
 
-If other apps already keep your titles and files, AlphaReign can take them over. It only reads from the other apps. It never moves, renames or deletes a file, nothing changes in the other app, and you can run an import as often as you like.
+If other apps already keep your titles, AlphaReign can take them over. It only reads from the other apps: nothing changes in them, and you can run an import as often as you like.
 
-The import is under **Settings, Import**. The same two cards are step 9, **Bring in what you have**, of the first-run guide. Only an admin can run it.
+The import is under **Settings, Import**. The same card is the step **Bring in what you have** of the first-run guide. Only an admin can run it.
 
-<Shot name="settings-import" alt="The Import tab of Settings with the card for Sonarr, Radarr and Shoko and the card for Plex and Jellyfin" caption="Settings, Import" />
+<Shot name="settings-import" alt="The Import tab of Settings with the card for Sonarr, Radarr and Shoko" caption="Settings, Import" />
 
 ## What comes from where
 
@@ -16,23 +16,22 @@ The import is under **Settings, Import**. The same two cards are step 9, **Bring
 | --- | --- | --- |
 | Sonarr | Series: title, year, ids, which seasons it looks out for | Files, file paths, quality profiles |
 | Radarr | Movies: title, year, ids, whether it looks out for them | Files, file paths, quality profiles |
-| Shoko | Series and movies: name, ids, the AniDB id | Files, file paths |
-| Plex, Jellyfin | Every movie and episode file in a tied library, then the watched marks | Music, files outside an AlphaReign library folder |
+| Shoko | Anime: name and the AniDB id, with the TMDB, TVDB and IMDb ids when Shoko has them | Files, file paths |
 
 Two rules follow from this:
 
-- **Sonarr, Radarr and Shoko give metadata only.** Their files are never read.
-- **Plex and Jellyfin are the only way files come in.** A file is recorded where it is.
+- **Only metadata comes in.** The files of Sonarr, Radarr and Shoko are never read.
+- **Files that are on disk already are found in the library folders**, by a look through them. See [Files that are already on disk](#files-that-are-already-on-disk).
 
-There is no import from Lidarr, Bazarr, Prowlarr, Seerr or SABnzbd.
-
-> **Note:** So far the import has run in automated tests against stand-ins, not against real Sonarr, Radarr, Shoko, Plex and Jellyfin servers. Look through the report after the first run.
+There is no import from Plex, Jellyfin, Lidarr, Bazarr, Prowlarr, Seerr or SABnzbd. Plex and Jellyfin are still read for what was watched: see [Plex and Jellyfin](/docs/media-servers/).
 
 ## Before you start
 
 1. Add a TMDB API key under **Settings, General**. Titles are added from TMDB.
-2. Make the libraries the titles should go to under **Settings, Libraries**. A title is skipped when there is no library of its kind. See [Libraries](/docs/libraries/).
-3. To bring in files: add your Plex or Jellyfin server under **Settings, Connections**, and tie its libraries to AlphaReign libraries there. See [Media servers](/docs/media-servers/).
+2. For Shoko: fill in AniDB under **Settings, Anime**, so that an anime TMDB does not have can be read from AniDB. See [Anime](/docs/anime/).
+3. If the files are on disk already, make sure the AlphaReign library folders are the folders that hold them. See [Libraries](/docs/libraries/).
+
+You need not make the libraries first. When there is no library of the kind an app needs, the import makes one: **Movies** for Radarr, **Series** for Sonarr, **Anime** for Shoko. It keeps its files and takes the quality of a library that is there.
 
 ## Titles from Sonarr, Radarr and Shoko
 
@@ -53,77 +52,55 @@ There is no import from Lidarr, Bazarr, Prowlarr, Seerr or SABnzbd.
 
 ### Choose how the titles come in
 
-Each saved app has a drop-down with two choices.
+Each saved app has a drop-down with three choices.
 
 | Choice | What happens |
 | --- | --- |
 | **Import as requested** (the default) | Every title of the app joins the catalogue. What the app looks out for becomes a request of yours, and AlphaReign fetches what is not on disk |
 | **Import as watched** | Every title joins the catalogue and everything that has aired is marked as watched by you. Nothing is requested or fetched |
+| **Add media but don't request** | Every title joins the catalogue and nothing more. Request the ones you want later, from their pages |
 
 Then press **Import now**. The import runs in the background and the row shows **Importing…** until it is done.
 
 **As requested**, in detail:
 
 - All titles come into the catalogue, looked out for or not. Only titles the app looks out for (monitored) become requests. Every Shoko series counts as looked out for.
-- Before any request is made, AlphaReign brings in the files of every Plex and Jellyfin server that has a tied library, so nothing that is on disk is downloaded again. If one of those servers cannot be read, no request at all is made and the report says so. Import again when the server answers.
-- When no server has a tied library, the requests are made without that step. Everything the app looks out for is then downloaded, so tie your libraries first if the files are on disk.
+- Before any request is made, AlphaReign looks through the folders of the movie, series and anime libraries, so that a file that is there already is not downloaded again. If a folder cannot be read, no request at all is made and the report says so.
 - For a Sonarr series the request follows the seasons Sonarr looks out for: every season when it looks out for all of them, only those seasons when it looks out for some, and only new episodes (from today) when the series is looked out for but none of its seasons is. Specials are never part of it.
 - The requests are yours, the admin who started the import. They do not wait for approval and do not count against a limit.
 - A new title that lands in a just-in-time library is set to **Keep files** for that title. What another app kept is kept here too, until you change it on the title page.
 
 **As watched** marks everything that has aired, without the specials, as seen by the admin who runs the import. Use it for titles you have finished and do not want fetched.
 
+**Add media but don't request** is the way to look at what would come in before anything is downloaded. A later run **as requested** asks for the same titles.
+
 ### Which library a title goes to
 
 - A movie goes to a movie library, a series to a series library.
-- An anime (a series of the type anime in Sonarr, or a series from Shoko) goes to an anime library when there is one, else to a series library.
+- An anime (a series of the type anime in Sonarr, or anything from Shoko) goes to an anime library. A Sonarr anime goes to a series library when there is no anime library.
 - Among several libraries of that kind, AlphaReign takes the one whose folder has the same name as the last part of the root folder in the other app. If none has, it takes the default library of the kind.
+- When there is no library of the app's kind at all, one is made, as said above.
 
 ### How titles are matched
 
 Titles are matched by id, never by name: by TMDB id, else by TVDB id (series), else by IMDb id. A title that is in the catalogue already is left as it is. A title with no TMDB id is looked up at TMDB by its TVDB or IMDb id.
 
-## Files from Plex and Jellyfin
+### Anime from Shoko
 
-### The folder rule
+Shoko knows an anime by its AniDB id, and often by no other id. AlphaReign then goes two steps:
 
-A file is taken only when it is in the folder of the AlphaReign library that its server library is tied to. The server may see that folder under another name, for example through another mount or in a container. AlphaReign cuts the path the server reports at the server's own folder for that library, and looks for the rest under its own library folder.
+1. **The series at TVDB.** A public list ties each AniDB anime to the TVDB series it is part of. The series is added from TMDB with all its seasons. Several anime of Shoko, such as the seasons of one show, become one series this way.
+2. **AniDB itself.** An anime that the list or TMDB does not have is read from AniDB: its names, year, picture and each episode. It comes in as a series with one season, numbered as AniDB numbers it. This needs AniDB filled in under **Settings, Anime**. AniDB answers one question every four seconds, so an anime of twelve episodes takes about a minute.
 
-An example:
-
-| | Path |
-| --- | --- |
-| Plex reports the file as | `/mnt/nas/Movies/Heat (1995)/Heat (1995).mkv` |
-| The folder of that Plex library | `/mnt/nas/Movies` |
-| The AlphaReign library folder | `/media/Movies` |
-| AlphaReign looks for | `/media/Movies/Heat (1995)/Heat (1995).mkv` |
-
-If the file is there, it is recorded in place and the movie shows as **Ready**. If not, the report says "the file is not in the folder of the library" with the name of the library.
-
-So before you import, make sure the AlphaReign library folder is the same folder on disk as the one Plex or Jellyfin reads. In Docker, mount that folder under `/media`.
-
-### Run it
-
-1. Under **Settings, Connections**, open the media server and choose for each AlphaReign library which library of the server shows it. Link your own account there too, so your watched marks are read.
-2. Open **Settings, Import**. In the card **Files from Plex and Jellyfin** each server has a row that says which libraries it feeds.
-3. Press **Import files**. The button is off until at least one library is tied.
-
-What happens:
-
-- Every movie and episode file the server shows in a tied movie, series or anime library is read with its ids. Music is not imported.
-- The title is found in the catalogue or added from TMDB, by its ids.
-- The file is recorded for its movie or episode where it is. Nothing is moved or renamed.
-- When any file was added, the watched marks are read from the media servers.
-
-A new title that this import adds to a just-in-time library is not set to **Keep files**. Its files have no requester, so watching them does not remove them, and they are never deleted to make room. If you want such titles set to **Keep files**, run the import from Sonarr or Radarr first: it sets the titles it adds to Keep, and a title that is already there is not changed by a later import.
+Things to know: specials are left out, a movie at AniDB comes in as a series of one episode, and **as requested** asks for the whole series, not only the season Shoko has.
 
 ## What the report shows
 
-Under each app and each server is the report of the last run:
+Under each app is the report of the last run:
 
 - how many titles the source has, how many were new and how many were already here;
 - how many were requested or marked as watched;
-- for files: how many were taken and how many were already here;
+- for the look through the library folders: how many files were taken and how many were already here;
 - **Show what was not taken**: a list of titles and files with the reason for each. At most 200 are listed, then "and N more".
 
 Reasons you may see:
@@ -132,11 +109,9 @@ Reasons you may see:
 | --- | --- |
 | it has no TMDB, TVDB or IMDb id | The other app has no id for it, so it cannot be matched |
 | TMDB does not know its TVDB or IMDb id | The id could not be turned into a TMDB title |
-| AlphaReign has no movie library, AlphaReign has no series library | Make a library of that kind and import again |
-| the file is not in the folder of the library | See the folder rule above |
-| TMDB has no season N episode N of the title | The server numbers the episode in another way than TMDB |
-| AlphaReign already has another file for this title or episode | The first file stays. A second version is not recorded |
-| the title is in another state in AlphaReign | For example it is downloading right now |
+| it is known by its AniDB id alone, and TVDB does not have it | Fill in AniDB under **Settings, Anime** and import again: AlphaReign then reads it from AniDB |
+| AniDB could not be asked about anime N | AniDB refused or did not answer. Import again later |
+| a file with a reason, under the name of a library | A file in the folder could not be matched to a title. See [Files that are already on disk](#files-that-are-already-on-disk) |
 
 A failed run shows "The import failed" with the reason. Each run also writes one line in the history on the **Activity** page.
 
@@ -146,6 +121,7 @@ An import can be run again at any time.
 
 - A title in the catalogue is found by its ids and left as it is.
 - A file that is recorded already is counted as already here.
+- A library is not made twice.
 - An open request is not made twice, and a watched mark is not counted twice.
 - Nothing is ever removed. A title or file that is gone from the other app stays in AlphaReign.
 
@@ -158,6 +134,7 @@ Removing a saved app asks first, and what was imported stays.
 - The download history and the blocklist of the other apps.
 - File paths from Sonarr, Radarr and Shoko.
 - Music, and files outside a library folder.
+- Anything from Plex or Jellyfin but what was watched.
 
 ## Coming from Sonarr and Radarr
 
@@ -165,19 +142,19 @@ A walk-through for a household that has Sonarr, Radarr and Plex or Jellyfin, and
 
 1. **Install AlphaReign** so that its media folder is the folder that holds your library folders. If your movies are in `/srv/media/Movies` and your series in `/srv/media/TV`, the media folder is `/srv/media`. See [Installation](/docs/installation/).
 2. **Go through the first-run guide.** In the step **Quality**, turn off **Delete a file after it was watched** if you want every file kept, as Sonarr and Radarr do. You can turn just-in-time on later.
-3. **Make a library for each folder you have.** The guide makes the libraries **Movies** and **Series** in the folders `Movies` and `Series`. If your folders have other names, add a library under **Settings, Libraries** and give your folder, such as `TV`, as **Folder in the media folder**. A folder that has files already is fine. An empty library you do not need can be removed.
-4. **Add Plex or Jellyfin** under **Settings, Connections**, tie each AlphaReign library to the server library that reads the same folder, and link your account.
+3. **Make a library for each folder you have.** The guide makes the libraries **Movies** and **Series** in the folders `Movies` and `Series`. If your folders have other names, add a library under **Settings, Libraries** and give your folder, such as `TV`, as **Folder in the media folder**. A folder that has files already is fine.
+4. **Add Plex or Jellyfin** under **Settings, Connections**, tie each AlphaReign library to the server library that reads the same folder, and link your account. This is for the watched marks and the rescans, not for the import.
 5. **Add Sonarr and Radarr** under **Settings, Import**.
-6. **Press Import now** for each, with **Import as requested**. The files of Plex and Jellyfin come in first, then what Sonarr and Radarr look out for is requested. Only what is missing is searched for.
+6. **Press Import now** for each, with **Import as requested**. The library folders are looked through first, then what Sonarr and Radarr look out for is requested. Only what is missing is searched for. To look before anything is fetched, run it with **Add media but don't request** first.
 7. **Read the report.** Fix what was not taken and import again.
 8. **Add your indexers and Usenet servers** if you did not do that in the guide. Until then requested titles show as **Unavailable**.
 9. **Stop the search in Sonarr and Radarr**, or stop the apps, once you are content. Otherwise two apps download the same titles. AlphaReign does not change them.
 
 Series you finished long ago and do not want watched for new episodes can come from a second run with **Import as watched**, or you can cancel their requests on the title pages.
 
-## Files AlphaReign does not know
+## Files that are already on disk
 
-Files that are in a library folder but that Plex and Jellyfin do not know, or that you copied in by hand, are found by a look through the folder.
+Files that are in a library folder are found by a look through the folder. An import **as requested** does this by itself before it asks for anything; you can also start it by hand, for example after you copied files in.
 
 1. Open **Settings, Libraries**.
 2. Press **Find files** on the library. The look runs in the background.
@@ -188,8 +165,8 @@ How files are recognised:
 
 | Library | What the look reads |
 | --- | --- |
-| Movies | The first folder under the library names the movie, such as `Heat (1995)`. A loose file is named by itself. TMDB must have a title of that name and year |
-| Series, anime | The top folder names the series. The file name must name the season and episode, such as `S01E02`. In an anime library a number counted from the first episode works too |
+| Movies | The first folder under the library names the movie, such as `Heat (1995)`. A loose file is named by itself. A movie of that name that is in the library already is taken; else TMDB must have a title of that name and year |
+| Series, anime | The top folder names the series, which is taken from the library when it is there and else looked up at TMDB. The file name must name the season and episode, such as `S01E02`. In an anime library a number counted from the first episode works too |
 | Music | `Artist/Album (Year)/tracks`. The artist folder must match an artist at MusicBrainz exactly, and the album folder one of the listed albums |
 
 Files are recorded where they are. Nothing is moved or renamed. In an anime library with AniDB set up, up to 25 files per look that the names did not settle are identified by their content. See [Anime](/docs/anime/).
