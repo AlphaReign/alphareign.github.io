@@ -47,7 +47,7 @@ Write as the app does: plain words, short sentences, and the names of buttons an
 
 ## Keep it in step with the app
 
-- **Environment variables:** after a setting changes in the server, run `npm run sync-env` (it reads `../server/docs/environment.md`, or the path you give).
+- **Environment variables:** after a setting changes in the server, build the server and run `npm run sync-env`. It asks the program in `../server/target` for its list (`alphareign --env-help`); another program, or a file with the list, can be named.
 - **Colours:** after the app's colour schemes change, copy `web/src/color-schemes.css` to `src/styles/` and `web/src/lib/color-schemes.ts` to `src/colors.ts`.
 - **Screenshots:** take them at 1440 by 900 at double density, in dark and in light, and save them as WebP in `src/assets/shots/`.
 

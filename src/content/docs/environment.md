@@ -133,7 +133,7 @@ These are read before the database opens. Each also has a command-line flag: see
 | `AR_ANIDB_USERNAME` | text |  | **AniDB user name.** Your account at anidb.net. |
 | `AR_ANIDB_PASSWORD` | secret |  | **AniDB password.** Kept in AlphaReign's database and sent only to AniDB. |
 | `AR_ANIDB_UDP_API_KEY` | secret |  | **UDP API key.** From your AniDB profile settings. With it the session is encrypted and the password is not sent in the clear. |
-| `AR_ANIDB_CLIENT` | text |  | **Client name.** The name of the UDP client you registered at AniDB under Software, Add new project. AniDB refuses a client it does not know. |
+| `AR_ANIDB_CLIENT` | text | `alphareignserver` | **Client name.** The name of the UDP client AlphaReign is known by at AniDB. Change it only when you registered a client of your own at AniDB under Software, Add new project. AniDB refuses a client it does not know. |
 | `AR_ANIDB_CLIENT_VERSION` | number | `1` | **Client version.** The version you gave the client at AniDB. |
 | `AR_ANIDB_MYLIST` | true or false | `false` | **Add files to my AniDB MyList.** Each anime file AniDB knows is put in your MyList as being on disk. |
 

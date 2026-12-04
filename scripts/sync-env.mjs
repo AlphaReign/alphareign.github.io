@@ -1,10 +1,22 @@
 // Makes src/content/docs/environment.md from the server's own list of environment variables.
-// The server writes that list itself (`alphareign --env-help`, saved as docs/environment.md), so
-// run this after the settings change:  npm run sync-env [path/to/environment.md]
+// The server prints that list itself (`alphareign --env-help`), so run this after the settings
+// change. It asks the program built in ../server; another program, or a file with the list,
+// can be named:  npm run sync-env [path/to/alphareign | path/to/list.md]
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
-const source = process.argv[2] ?? new URL('../../server/docs/environment.md', import.meta.url)
-const text = fs.readFileSync(source, 'utf8')
+const built = ['release', 'debug']
+  .map((kind) => fileURLToPath(new URL(`../../server/target/${kind}/alphareign`, import.meta.url)))
+  .filter((file) => fs.existsSync(file))
+  // The one that was built last has the newest list.
+  .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)
+const source = process.argv[2] ?? built[0]
+if (!source) {
+  console.error('Build the server first (make build in ../server), or name the program or a file with its list.')
+  process.exit(1)
+}
+const text = source.endsWith('.md') ? fs.readFileSync(source, 'utf8') : execFileSync(source, ['--env-help'], { encoding: 'utf8' })
 
 // The server lists a group once for each place its settings are declared; join groups of one name.
 const groups = new Map()
