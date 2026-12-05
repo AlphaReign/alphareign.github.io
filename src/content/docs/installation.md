@@ -158,7 +158,7 @@ sudo systemctl enable --now alphareign
 
 ## Build from source
 
-You need Rust (stable) and Node.js 24.
+You need Rust (stable) and Node.js 26.
 
 ```sh
 git clone https://github.com/AlphaReign/AlphaReign.git
