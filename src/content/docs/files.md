@@ -161,6 +161,8 @@ So keep downloads and libraries in the one media folder, on one disk. In Docker,
 
 A file that is already at the target path is replaced.
 
+On Linux and macOS a file that comes into a library is made readable by every user, whatever permissions its archive gave it, so that a Plex or Jellyfin that runs as another user can play it.
+
 ## Reading files with ffprobe
 
 Each video that comes in is read with `ffprobe`, which is part of ffmpeg and must be installed where AlphaReign runs. The Docker image has it. AlphaReign keeps the container, the running time, the video codec, the width and height, the codec and channels of the first sound track, and the languages of all sound and subtitle tracks.
