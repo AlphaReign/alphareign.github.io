@@ -138,6 +138,7 @@ Every error has the same shape:
 | 409 | `conflict` | It cannot be done now, for example because of the state of an item |
 | 409 | `limit_reached` | The limit of titles in progress is reached |
 | 409 | `not_configured` | Something is not set up, for example the TMDB key |
+| 429 | `too_many_tries` | Too many wrong sign-ins: "Try again in N seconds." |
 | 502 | `upstream` | Another service failed: TMDB, an indexer, a media server |
 | 500 | `internal` | "Something went wrong on the server." |
 
@@ -156,7 +157,7 @@ Settings that are secrets come back as `********`. Tokens of media servers, keys
 | GET `/health` | None | Is it up: `{"status": "ok"}` |
 | GET `/setup` | None | `needsSetup`, `instanceName`, `version` |
 | POST `/setup` | None | Make the first admin (`username`, `password`). Only while there is no account |
-| POST `/auth/login` | None | Sign in (`username`, `password`) |
+| POST `/auth/login` | None | Sign in (`username`, `password`). After five wrong tries for one name from one address it answers 429 for a while, longer each time |
 | POST `/auth/logout` | None | Sign out |
 | GET `/auth/me` | U | Who am I |
 | GET, PUT `/auth/preferences` | U | Own look: `light`, `dark` or `system`, and the colour |
@@ -167,6 +168,7 @@ Settings that are secrets come back as `********`. Tokens of media servers, keys
 | GET `/system/backups/{name}` | A | Download one backup |
 | GET `/system/folders?path=` | A | Folder names on the server's disk, for the folder picker |
 | POST `/subtitles/test` | A | Check the saved OpenSubtitles key and sign-in |
+| POST `/tmdb/test` | A | Ask TMDB whether it takes a key: `{"key": …}`, or the saved key when it is empty |
 | POST `/anidb/test` | A | Sign in to AniDB with the saved settings |
 | GET `/settings` | A | Every setting with its value, secrets masked |
 | PUT `/settings/{key}` | A | Change one setting: `{"value": …}` |
@@ -197,6 +199,8 @@ A setting that was given at start, as a variable or in `alphareign.yaml`, cannot
 | Method and path | Who | Purpose |
 | --- | --- | --- |
 | GET `/search` | U | Search TMDB, or artists at MusicBrainz. Without words: trending, popular, upcoming, by genre, or recommendations |
+| GET `/anidb/search?q=` | U | Anime at AniDB whose names hold the words, at most twelve, each with `aid`, `name`, `english` and `titleId` when it is in the catalogue |
+| POST `/anidb/{aid}/add` | U | Add an anime found at AniDB, in the background: `{"request": true}` also asks for it; without it an admin only adds. `libraryId` names the anime library. Answers `jobId` |
 | GET `/genres` | U | The genres to narrow a list |
 | GET `/discover/{kind}/{tmdb_id}` | U | The page of a movie or series that need not be in the catalogue |
 | GET `/people/{id}` | U | A person and what they are known for |
@@ -216,7 +220,7 @@ A setting that was given at start, as a variable or in `alphareign.yaml`, cannot
 | PUT `/titles/{id}/preferences` | A | The title's own release preferences |
 | GET `/libraries` | U | The libraries |
 | POST `/libraries` | A | Make a library |
-| PUT, DELETE `/libraries/{id}` | A | Change / remove a library |
+| PUT, DELETE `/libraries/{id}` | A | Change / remove a library. One that holds titles is removed only with `?withTitles=true`: its titles leave the catalogue and their files stay on disk |
 | PUT `/libraries/{id}/default` | A | Make it the default of its kind |
 | PUT `/libraries/{id}/name` | A | Rename it. The folder keeps its name |
 | PUT `/libraries/{id}/type-settings` | A | The settings only its type has |
@@ -317,9 +321,8 @@ A user can change and cancel their own requests only. An admin can do so for any
 | GET, POST `/import/sources` | A | The saved Sonarr, Radarr and Shoko connections / add one, checked first |
 | POST `/import/sources/test` | A | Check an address and key. Answers the app's name and version |
 | PUT, DELETE `/import/sources/{id}` | A | Change / remove. An empty key keeps the saved one |
-| POST `/import/sources/{id}/run` | A | Start an import: `{"mode": "requested"}` or `{"mode": "watched"}`. Answers `jobId` |
-| POST `/import/media-servers/{id}/run` | A | Start the import of files from a Plex or Jellyfin server |
-| GET `/import/runs` | A | The state and the report of the last import of each app and server |
+| POST `/import/sources/{id}/run` | A | Start an import: `{"mode": "requested"}`, `{"mode": "watched"}` or `{"mode": "added"}`. Answers `jobId` |
+| GET `/import/runs` | A | The state and the report of the last import of each app, under `apps` |
 
 ### Notifications, messages, saved titles and problems
 
