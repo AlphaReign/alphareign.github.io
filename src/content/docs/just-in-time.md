@@ -12,7 +12,7 @@ Just-in-time needs to know what was watched. That comes from [Plex or Jellyfin](
 1. Open **Settings, Storage** and turn on **Enable just-in-time** in the **Just-in-time** card (`jit.enabled`).
 2. Open **Settings, Libraries** and set **Files** to **Just-in-time** on each library that should remove watched files.
 
-The setting is off by default. The first-run guide turns it on, and sets your libraries to just-in-time, unless you turn off its switch **Delete a file after it was watched**.
+The setting is off by default. The first-run guide turns it on, and sets your libraries to just-in-time, when you turn on its switch **Delete a file after it was watched**.
 
 > **Note:** The **Libraries** card says "Turn on just-in-time under General". The switch is on the **Storage** tab.
 

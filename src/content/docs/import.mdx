@@ -141,7 +141,7 @@ Removing a saved app asks first, and what was imported stays.
 A walk-through for a household that has Sonarr, Radarr and Plex or Jellyfin, and wants to keep its files.
 
 1. **Install AlphaReign** so that its media folder is the folder that holds your library folders. If your movies are in `/srv/media/Movies` and your series in `/srv/media/TV`, the media folder is `/srv/media`. See [Installation](/docs/installation/).
-2. **Go through the first-run guide.** In the step **Quality**, turn off **Delete a file after it was watched** if you want every file kept, as Sonarr and Radarr do. You can turn just-in-time on later.
+2. **Go through the first-run guide.** In the step **Quality**, leave **Delete a file after it was watched** off if you want every file kept, as Sonarr and Radarr do. You can turn just-in-time on later.
 3. **Make a library for each folder you have.** The guide makes the libraries **Movies** and **Series** in the folders `Movies` and `Series`. If your folders have other names, add a library under **Settings, Libraries** and give your folder, such as `TV`, as **Folder in the media folder**. A folder that has files already is fine.
 4. **Add Plex or Jellyfin** under **Settings, Connections**, tie each AlphaReign library to the server library that reads the same folder, and link your account. This is for the watched marks and the rescans, not for the import.
 5. **Add Sonarr and Radarr** under **Settings, Import**.
