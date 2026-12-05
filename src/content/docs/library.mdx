@@ -19,6 +19,21 @@ import Shot from '../../components/Shot.astro'
 
 Each poster has the state badge of the title. A series also shows how many episodes are on disk. The states are explained in [How it works](/docs/how-it-works/#the-states-of-an-item).
 
+### Several titles at once
+
+Press **Select** at the top of the Library page. A click on a title then selects it and does not open it. **Select all shown** takes every title the filters show; with the libraries one under the other, **Select these** takes one library. A bar at the bottom says how many are selected and what can be done with all of them:
+
+| Button | Who | What it does |
+| --- | --- | --- |
+| **Request** | Everyone | Asks for each selected movie and series, as **Request** on its page does. Artists are left out: albums are asked for on the artist's page |
+| **Search now** | Admin | Searches the indexers now for what is wanted and has no file |
+| **Files…** | Admin | Sets each title to **Keep files**, to **Just-in-time**, or back to what its library says |
+| **Move to…** | Admin | Moves the titles that fit, with their files, to another library. It asks first |
+| **Delete files** | Admin | Deletes the files and keeps the titles. Nothing is searched for again. It asks first |
+| **Remove** | Admin | Takes the titles out of AlphaReign and deletes their files, requests and history. It asks first |
+
+The titles are done one after the other, and the bar counts along. One that fails does not stop the rest: the message at the end says how many went through and why the first one did not. **Done selecting** ends it.
+
 ## The page of a title
 
 <Shot name="title-series" alt="The page of a series, with its state, request buttons and episodes" caption="A series in a just-in-time library." />
