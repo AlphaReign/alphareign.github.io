@@ -114,6 +114,7 @@ These are read before the database opens. Each also has a command-line flag: see
 | Variable | Kind | Default | What it is |
 | --- | --- | --- | --- |
 | `AR_MOVIES_SEARCH_AFTER_DAYS` | number | `0` | **Days after a movie comes out before it is searched for.** A requested movie is not searched for before the day it comes out. Add days here to wait for a good copy: a movie is often in cinemas for some weeks first. 0 starts on the day itself. |
+| `AR_RELEASES_LANGUAGES` | text | `en` | **Languages of releases.** Language codes with commas between, such as en, de. A release whose name says it is in another language, such as FRENCH or GERMAN, is taken only when that is the language the title was made in or one of these. Write any to take every language. |
 | `AR_RELEASES_MAX_MOVIE_GB` | number | `0` | **Largest movie (GB).** A movie release larger than this is not taken. 0 is no limit. |
 | `AR_RELEASES_MAX_EPISODE_GB` | number | `0` | **Largest episode (GB).** A release of one episode larger than this is not taken. A season pack is not held to it. 0 is no limit. |
 

@@ -52,6 +52,7 @@ The list shows the releases, best first. A release that the rules do not allow s
 | It has burned-in subtitles, It is a 3D release | Never taken by itself | Take it by hand |
 | … is not in the quality profile | The quality of the release is not one the library allows | Change the library's quality under **Settings, Libraries**. See [Quality](/docs/quality/) |
 | At N MB it is too small to be the movie, the episode, the album | Under 50 MB, 15 MB or 5 MB: a sample or a fake | |
+| It is in French, which is not the title's language or one you take | The release is a dub in a language you did not ask for | Add the language code to **Languages of releases** under **Settings, Quality**, or pick the release by hand |
 | It is N GB and the limit is N GB | Over **Largest movie (GB)** or **Largest episode (GB)** | Raise the limit under **Settings, Quality** or in the library's settings |
 | It does not have …, which is required | An entry in **Must have** is missing | Change the list in the library's **Preferences** or on the title page |
 | It has …, which is not wanted | An entry in **Must not have** matches | The same |

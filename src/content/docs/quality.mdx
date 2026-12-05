@@ -81,6 +81,32 @@ Every six hours AlphaReign looks for a better release for a few kept files: up t
 - One pack serves several episodes. The others show "It comes with a release that is already downloading for another episode."
 - The size limit for one episode does not apply to a pack.
 
+## The language of a release
+
+Most releases do not name a language: they are in the language the title was made in. A dubbed release names its language, as in `Night.Of.The.Living.Dead.1968.FRENCH.720p.BluRay`.
+
+A release that names a language is taken only when that language is:
+
+- the language the title was made in, which comes from TMDB (an anime that only AniDB knows counts as Japanese), or
+- one of the languages under **Settings, Quality**, **Languages of releases**.
+
+| Setting | Key | Default |
+| --- | --- | --- |
+| **Languages of releases** | `releases.languages` | `en` |
+
+Give language codes with commas between, such as `en, de`. Write `any` to take every language.
+
+Things to know:
+
+- A release that says it has several sound tracks (`MULTi`, `Dual Audio`, `German.DL`) is taken: one of the tracks is nearly always the title's own language.
+- A release that names two languages is taken when one of them is allowed.
+- The language of the subtitles does not count: `German.Subbed`, `Multi-Subs` and `VOSTFR` say nothing about the sound.
+- Words of the title or of an episode's name are not read as a language.
+- A title whose language is not known yet is not held to this rule. Titles added by an older version get their language at the next refresh.
+- The rule does not apply to music.
+
+To put one language first without refusing the others, add its word, such as `German`, to **Preferred** in the library's preferences.
+
 ## Size limits and days to wait
 
 These three are under **Settings, Quality**, with **Show advanced**. A library can have its own number in its **Preferences**.
@@ -112,6 +138,7 @@ An admin sees every release found for a movie or episode on its title page, the 
 | "It has no seeders", "It has N seeders and this indexer needs N" | Torrents. |
 | "It does not have “…”, which is required" | A **Must have** entry. |
 | "It has “…”, which is not wanted" | A **Must not have** entry. |
+| "It is in French, which is not the title's language or one you take" | See [The language of a release](#the-language-of-a-release). |
 | "It is N GB and the limit is N GB" | The size limit. |
 | "Its custom format score N is below the profile's minimum N" | See custom formats below. |
 | "It failed to download: …", "It was removed by hand" | Set after a failure or a removal. |
